@@ -1,0 +1,446 @@
+================================================================================
+OBSERVATORIO SIDPOL - INDICACIONES PARA DIAPOSITIVAS Y GUION DE EXPOSICION
+================================================================================
+CURSO:        CMT8002 - Comunicacion efectiva y storytelling con datos
+DOCENTES:     David Chira (Tecnico / Storytelling) | Martin Alcandre (Liderazgo)
+VERSION:      PRIMER BORRADOR (v1) - ESTRUCTURA PARA 5 EXPOSITORES
+ESTADO:       Pendiente implementar recomendaciones de Maqueta_v2.excalidraw
+              en la app Streamlit para reemplazar los marcadores entre corchetes
+              [COMPLETAR TRAS IMPLEMENTAR MAQUETA_V2] con cifras y capturas
+              definitivas.
+
+REGLA DE ORO PARA 5 EXPOSITORES
+-------------------------------
+Cuando exponen 5 personas, el principal riesgo es que la presentacion parezca
+5 exposiciones aisladas en lugar de UNA sola historia (criterio de fluidez y
+conexion con la audiencia). Para evitarlo:
+1. Cada expositor cierra SIEMPRE con un "pase de posta" que introduce la
+   pregunta o pantalla del siguiente expositor.
+2. Ningun expositor repite el contexto desde cero: retoma exactamente donde
+   dejo el companero anterior.
+3. Estilo visual de todas las diapositivas: fondo claro (#F4F6F9), acento
+   principal Verde Petroleo (#0F766E y #0B2A2B) y carmesi (#BE123C) solo
+   para resaltar alertas criticas. Maximo 3 a 4 ideas cortas por slide.
+
+DISTRIBUCION DE TIEMPOS SUGERIDA (REFERENCIA: ~13 A 14 MINUTOS TOTALES)
+-----------------------------------------------------------------------
+- PARTE 1 | EXPOSITOR 1 (Slides 1, 2 y 3):  ~2.5 min -> Apertura, Dataset y P1-P6
+- PARTE 2 | EXPOSITOR 2 (Slides 4 y 5):     ~2.0 min -> Maqueta v2 y Trazabilidad
+- PARTE 3 | EXPOSITOR 3 (Slide 6 + App P1): ~3.0 min -> Dashboard Exploratorio
+- PARTE 4 | EXPOSITOR 4 (Slides 7-8 + P2):  ~3.0 min -> Storytelling (4 Pasos)
+- PARTE 5 | EXPOSITOR 5 (Slides 9 y 10):    ~3.0 min -> Reflexion de equipo y Cierre
+  (Ajustar +/- 30 segundos por bloque segun el tiempo exacto asignado en clase)
+
+
+================================================================================
+PARTE 1 - EXPOSITOR 1: APERTURA, CONTEXTO DEL DATASET Y PREGUNTAS DE NEGOCIO
+Duracion estimada: 2.5 minutos | Slides 1, 2 y 3
+================================================================================
+
+--------------------------------------------------------------------------------
+SLIDE 1: PORTADA Y GANCHO INICIAL
+--------------------------------------------------------------------------------
+TITULO SUGERIDO:
+Observatorio SIDPOL (2018-2026*): De los datos policiales a decisiones
+focalizadas contra el crimen de alto impacto
+
+OBJETIVO EN LA RUBRICA:
+- Martin Alcandre (Presentacion de alto impacto 30%): apertura que conecta con
+  la audiencia y plantea un mensaje central claro desde el segundo 1.
+
+CONTENIDO VISUAL EN DIAPOSITIVA:
+- Portada limpia en Verde Petroleo oscuro (#0B2A2B) o fondo claro con banda
+  superior #0B2A2B.
+- Subtitulo: Analisis exploratorio y Data Storytelling sobre denuncias
+  policiales en el Peru (2018-2026*).
+- Cintillo con 1 dato gancho de contraste (actualizar tras Maqueta_v2):
+  "[EJEMPLO: Aunque delitos tradicionales como el robo han caido frente a 2018,
+  la sensacion de inseguridad y el dano economico siguen escalando]"
+- Integrantes del equipo (los 5 nombres en orden de intervencion) y docentes.
+
+BORRADOR DE GUION ORAL (EXPOSITOR 1):
+"Buenos dias profesores David Chira y Martin Alcandre, companeros. Imaginemos
+tomar decisiones de presupuesto policial mirando un promedio general donde
+aparentemente ciertas denuncias bajan, mientras en la calle y en las empresas
+las perdidas por extorsion y estafa se disparan. Hoy les presentamos el
+Observatorio SIDPOL: un proyecto donde transformamos millones de registros de
+denuncias policiales entre 2018 y octubre de 2026 en una propuesta concreta de
+focalizacion. Nuestro equipo de cinco personas dividio el recorrido en cinco
+partes: primero veremos que hay en los datos y que preguntas guian el
+analisis; luego como disenyamos la maqueta; despues exploraremos los patrones en
+nuestro dashboard interactivo; pasaremos a la historia y accion recomendada; y
+cerraremos compartiendo los aprendizajes clave de nuestra coordinacion."
+
+--------------------------------------------------------------------------------
+SLIDE 2: CONTENIDO DEL DATASET Y MODELO DE DATOS
+--------------------------------------------------------------------------------
+TITULO SUGERIDO:
+Anatomia del Dataset SIDPOL: Modelo Estrella y Limpieza de Alcance (2018-2026*)
+
+OBJETIVO EN LA RUBRICA:
+- Indicaciones oficiales (Entregable 1.a): explicar claramente el contenido del
+  dataset antes de mostrar graficos.
+- Gestion tecnica / transparencia academica: explicar datos aumentados,
+  anio 2026 incompleto y decision sobre categoria "Otros".
+
+CONTENIDO VISUAL EN DIAPOSITIVA:
+- Diagrama simple de Modelo Estrella (1 tabla central de Hechos rodeada de 5
+  dimensiones):
+  * Fact_Denuncias (378,187 filas agregadas | 7.61 M denuncias totales;
+    4.81 M tipificadas sin "Otros")
+  * Dim_Calendario (106 periodos | bandera comparable Ene-Oct para 2026*)
+  * Dim_Ubicacion (1,840 distritos con Poblacion_Estimada)
+  * Dim_Modalidad (7 modalidades, incluyendo categoria residual "Otros")
+  * Dim_Franja_Horaria (4 turnos: Madrugada, Manana, Tarde, Noche)
+  * Dim_Canal (Digital vs. Presencial en comisaria)
+- Caja de nota metodologica visible en esquina inferior:
+  1) Dataset base SIDPOL con aumento sintetico academico preservando
+     integridad referencial (0 nulos en cruces).
+  2) Ano 2026* cubre Ene-Oct (comparaciones interanuales usan mismo corte).
+  3) Categoria "Otros" (~37% del bruto) separada mediante filtro en codigo
+     para evitar ruido sin alterar los CSV originales.
+
+BORRADOR DE GUION ORAL (EXPOSITOR 1):
+"Para que cualquier grafico sea confiable, primero ordenamos los datos en un
+modelo estrella de seis tablas dentro de DuckDB: una tabla de hechos con
+378,187 registros y cinco dimensiones de tiempo, ubicacion hasta nivel de
+1,840 distritos, modalidad, horario y canal. Como se trata de un trabajo
+universitario, parte del volumen cuenta con aumento sintetico estructurado,
+manteniendo cero nulos en todos los cruces. Al auditarlo detectamos dos
+criterios metodologicos criticos antes de graficar: primero, 2026 solo llega a
+octubre, por lo que toda comparacion historica usa una bandera comparable de
+enero a octubre; segundo, la categoria generica 'Otros' concentra cerca del 37%
+de los registros. En lugar de borrarla del archivo fuente, decidimos aislarla
+por codigo como filtro opcional para no contaminar las tasas por delito."
+
+--------------------------------------------------------------------------------
+SLIDE 3: LISTADO DE PREGUNTAS DE NEGOCIO (P1 A P6)
+--------------------------------------------------------------------------------
+TITULO SUGERIDO:
+Seis Preguntas de Negocio para Pasar del Volumen Bruto a la Focalizacion
+
+OBJETIVO EN LA RUBRICA:
+- Indicaciones oficiales (Entregable 1.b) y David Chira (25%): definir las
+  preguntas de negocio que justificaran cada grafico del dashboard.
+
+CONTENIDO VISUAL EN DIAPOSITIVA:
+- Grid limpio de 6 tarjetas numeradas P1 a P6 (en tono Verde Petroleo):
+  * P1 (Global y Canal): Volumen anual, proporcion Digital vs. Presencial,
+    resolucion y perdida economica.
+  * P2 (Estacionalidad): Evolucion mensual comparable Ene-Oct 2026* vs. 2025.
+  * P3 (Delitos): Modalidades con mayor volumen, mayor perdida (total y por
+    caso) y menor tasa de resolucion.
+  * P4 (Territorio): Lideres en volumen absoluto vs. riesgo relativo x 10,000
+    habitantes (region y distrito).
+  * P5 (Turnos): Concentracion horaria por modalidad para asignar patrullaje.
+  * P6 (Politica Publica): Variacion de tiempo de respuesta y resolucion con
+    y sin Estado de Emergencia.
+
+BORRADOR DE GUION ORAL (EXPOSITOR 1) + PASE DE POSTA:
+"Con el modelo limpio, tradujimos las necesidades de gestion policial en seis
+preguntas concretas que abarcan desde el panorama anual y la digitalizacion de
+denuncias en P1 y P2, hasta la priorizacion economica en P3, el riesgo por cada
+diez mil habitantes en P4, la asignacion de turnos en P5 y la evaluacion del
+Estado de Emergencia en P6. [PASE DE POSTA]: Ahora le doy el pase a
+[Nombre Expositor 2], quien les mostrara como traducimos estas seis preguntas en
+nuestra maqueta visual antes de pasar al codigo."
+
+
+================================================================================
+PARTE 2 - EXPOSITOR 2: MAQUETADO Y DECISIONES DE DISENO (MAQUETA V2)
+Duracion estimada: 2.0 minutos | Slides 4 y 5
+================================================================================
+
+--------------------------------------------------------------------------------
+SLIDE 4: MAQUETA PAGINA 1 (EXPLORATORIO) Y TRAZABILIDAD P1-P6
+--------------------------------------------------------------------------------
+TITULO SUGERIDO:
+Del Boceto Inicial a la Maqueta v2: Cobertura Total de P1 a P6
+
+OBJETIVO EN LA RUBRICA:
+- David Chira (Estructura de maqueta 25% + Buenas practicas 25%): demostrar que
+  NINGUNA pregunta queda sin grafico y justificar paleta y tipos de grafico.
+
+CONTENIDO VISUAL EN DIAPOSITIVA:
+- Captura limpia de la Pagina 1 de Maqueta_v2.excalidraw (izquierda/centro).
+- Callouts laterales o etiquetas sobre la captura senalando:
+  1) Toggle visible: Incluir "Otros" (OFF por defecto).
+  2) Cada tarjeta etiquetada con su pregunta [P1] a [P6] (resolviendo las
+     brechas de la maqueta v1 en P2 mensual, P3 economico, P4 x10k y P6 dual).
+  3) Codigo de color intencional: Verde Petroleo institucional (#0F766E),
+     grises neutros para contexto (#CBD5E1) y carmesi/ambar solo para alertas.
+
+BORRADOR DE GUION ORAL (EXPOSITOR 2):
+"Antes de ajustar una sola linea de visualizacion, disenamos una segunda
+version de nuestra maqueta en Excalidraw. Como se observa en pantalla, nuestra
+primera maqueta cubria solo una parte de las preguntas; en esta Maqueta v2 cada
+bloque responde de manera explicita de P1 a P6. Ademas aplicamos dos reglas
+de visualizacion clave: primero, barras y lineas limpias segun la naturaleza de
+cada pregunta —por ejemplo barras horizontales pareadas en P3 para contrastar
+volumen versus perdida economica y un selector dual en P4 para alternar entre
+volumen y tasa por diez mil habitantes—; segundo, una paleta contenida en verde
+petroleo y grises pizarra para que el color carmesi aparezca unicamente donde
+existe alerta operativa, como baja resolucion."
+
+--------------------------------------------------------------------------------
+SLIDE 5: MAQUETA PAGINA 2 (ACLARATORIO) Y ARQUITECTURA DE STORYTELLING
+--------------------------------------------------------------------------------
+TITULO SUGERIDO:
+Diseno de la Pagina Aclaratoria: Estructura de los 4 Pasos de Storytelling
+
+OBJETIVO EN LA RUBRICA:
+- David Chira (4 primeros pasos del storytelling 25%): evidenciar la intencion
+  de diseno previo antes de la ejecucion en vivo.
+- Aclaracion breve del stack tecnico (Streamlit + DuckDB + Plotly vs. Power BI).
+
+CONTENIDO VISUAL EN DIAPOSITIVA:
+- Captura de la Pagina 2 de Maqueta_v2.excalidraw.
+- Esquema rapido de lectura en Z:
+  * Arriba: Titulo con mensaje + Cintillo de 3 cifras de impacto.
+  * Izquierda: Tendencia indexada Base 2018 = 100 (solo 2 delitos destacados).
+  * Derecha: Brecha de resolucion + Paradoja Estado de Emergencia + Caja de
+    Accion Recomendada.
+- Nota discreta al pie: "Implementado en Streamlit + DuckDB + Plotly para
+  control fino de SQL dinamico y narrativa preatentiva".
+
+BORRADOR DE GUION ORAL (EXPOSITOR 2) + PASE DE POSTA:
+"Para el dashboard aclaratorio disenamos una estructura de lectura rapida de
+arriba hacia abajo: titular con recomendacion concreta, tres cifras puente de
+impacto, a la izquierda la evolucion indexada desde 2018 para probar la
+mutacion delictiva y a la derecha el cruce entre baja resolucion, costo por
+caso y limites del patrullaje reactivo, rematando en una caja de accion
+focalizada. Aunque la rubrica toma Power BI como referencia general del curso,
+optamos por Streamlit con DuckDB y Plotly para tener control exacto del color
+focal y consultas en tiempo real. [PASE DE POSTA]: Con la maqueta validada,
+[Nombre Expositor 3] nos guiara ahora en vivo por el Dashboard Exploratorio."
+
+
+================================================================================
+PARTE 3 - EXPOSITOR 3: DASHBOARD EXPLORATORIO EN VIVO (PAGINA 1 · P1-P6)
+Duracion estimada: 3.0 minutos | Slide 6 + Demo en vivo de Pagina 1
+================================================================================
+
+--------------------------------------------------------------------------------
+SLIDE 6: RESUMEN DE HALLAZGOS EXPLORATORIOS (RESPALDO DEL DEMO EN VIVO)
+--------------------------------------------------------------------------------
+TITULO SUGERIDO:
+Dashboard Exploratorio (P1-P6): Filtros, Paradojas Territoriales y Turnos
+
+OBJETIVO EN LA RUBRICA:
+- David Chira (Buenas practicas en exploratorio 25% + Respuesta a P1-P6 25%).
+- Mostrar dominio interactivo sin perder al publico en detalles irrelevantes.
+
+CONTENIDO VISUAL EN DIAPOSITIVA:
+- Captura de respaldo de la Pagina 1 ya actualizada segun Maqueta_v2
+  [INSERTAR CAPTURA FINAL TRAS IMPLEMENTAR MAQUETA_V2].
+- 4 hallazgos resumidos con marcadores para actualizar tras el codigo final:
+  * [P1] Denuncias tipificadas: [COMPLETAR: ~4.81 M], resolucion [~24.3%],
+    perdida [~S/ 3,457 M] | Canal digital sube de [~7.7% a ~34.7%].
+  * [P2] Estacionalidad Ene-Oct 2026* vs. 2025: [COMPLETAR TENDENCIA FINAL].
+  * [P3 y P4] Contraste volumen vs. perdida economica y riesgo Callao/Lima
+    [COMPLETAR CIFRAS FINALES SIN "OTROS"].
+  * [P5 y P6] Turnos diferenciados (diurno vs. nocturno) y efecto del Estado
+    de Emergencia en respuesta vs. resolucion.
+
+BORRADOR DE GUION ORAL (EXPOSITOR 3 - DEMO GUIADA EN VIVO):
+(Nota de escena: cambiar a la ventana de Streamlit en Pagina 1 Exploratorio)
+"Gracias [Nombre Expositor 2]. Estamos viendo ya la aplicacion real conectada a
+DuckDB. Lo primero que destacamos en la barra superior es nuestro toggle
+metodologico para incluir o excluir la categoria 'Otros'. Por defecto la
+mantenemos apagada para trabajar con los delitos tipificados: [COMPLETAR KPIs
+FINALES TRAS IMPLEMENTAR MAQUETA_V2].
+En el grafico anual superior izquierdo respondemos P1: observamos como el canal
+digital ha ido ganando terreno ano tras ano [COMPLETAR % INICIAL Y FINAL],
+cambiando la forma en que el ciudadano reporta delitos como estafas y hurtos.
+A la derecha, en P3, aparece la primera gran alerta: delitos de altisimo
+volumen como Violencia Familiar o Hurto conviven con delitos de menor volumen
+pero altisimo costo economico y minima resolucion, como Extorsion y Estafa.
+Bajando a P4, si miramos volumen absoluto lidera Lima Metropolitana; pero al
+cambiar el selector a 'Tasa por 10,000 habitantes' [hacer clic en vivo en
+Tasa x 10k], Callao pasa al primer lugar [COMPLETAR CIFRA FINAL], demostrando
+que gestionar solo por volumen oculta donde el riesgo ciudadano es mayor.
+En el mapa de calor P5 vemos que el delito no ocurre a la misma hora: mientras
+Estafa se concentra de manana y tarde, Robo y Violencia dominan la noche y
+madrugada, permitiendo asignar turnos diferenciados. Finalmente, abajo vemos P2
+con la comparacion justa enero-octubre 2026 frente a 2025, y P6 donde surge la
+paradoja clave: bajo Estado de Emergencia la policia llega alrededor de diez
+minutos mas rapido [COMPLETAR DATO FINAL], pero la tasa de resolucion casi no
+se mueve. [PASE DE POSTA]: La pregunta logica entonces es: que delitos explican
+esa brecha y que debemos hacer? Eso lo responde [Nombre Expositor 4] en
+nuestro Dashboard Aclaratorio."
+
+
+================================================================================
+PARTE 4 - EXPOSITOR 4: DASHBOARD ACLARATORIO (4 PASOS DE STORYTELLING)
+Duracion estimada: 3.0 minutos | Slides 7 y 8 + Demo en vivo de Pagina 2
+================================================================================
+
+--------------------------------------------------------------------------------
+SLIDE 7: LOS 4 PASOS DEL DATA STORYTELLING APLICADOS
+--------------------------------------------------------------------------------
+TITULO SUGERIDO:
+De Explorar a Convencer: Aplicacion de los 4 Pasos del Data Storytelling
+
+OBJETIVO EN LA RUBRICA:
+- David Chira (25% especifico en los 4 primeros pasos de Storytelling): nombrar y
+  evidenciar explicitamente los pasos 1, 2, 3 y 4 frente al docente.
+
+CONTENIDO VISUAL EN DIAPOSITIVA:
+- Captura de la Pagina 2 actualizada en Streamlit
+  [INSERTAR CAPTURA FINAL DE PAGINA 2 TRAS IMPLEMENTAR MAQUETA_V2].
+- Mapa rapido con 4 etiquetas numeradas apuntando a zonas de la captura:
+  * PASO 1 (Mensaje y Accion): Titular ejecutivo + caja oscura de accion.
+  * PASO 2 (Grafico adecuado): Lineas indexadas (Base 2018=100) + brecha de
+    resolucion + contraste Estado de Emergencia.
+  * PASO 3 (Eliminar desorden): Sin "Otros", sin cuadriculas, etiquetas directas.
+  * PASO 4 (Capturar atencion): 90% en gris neutro vs. 2 delitos en carmesi/ambar.
+
+BORRADOR DE GUION ORAL (EXPOSITOR 4 - PARTE A):
+(Nota de escena: mostrar Pagina 2 Aclaratorio en Streamlit o Slide 7)
+"Gracias [Nombre Expositor 3]. Mientras la Pagina 1 sirve para explorar, esta
+Pagina 2 existe para tomar una decision presupuestal concreta siguiendo los
+cuatro pasos del Data Storytelling.
+Paso 1, mensaje y accion desde el encabezado: proponemos crear unidades
+especializadas en Extorsion y Estafa porque, aun siendo apenas cerca del
+[COMPLETAR % FINAL] de las denuncias tipificadas, concentran alrededor del
+[COMPLETAR % FINAL] de la perdida economica y la menor resolucion del pais.
+Paso 2, eleccion del grafico: a la izquierda no usamos volumenes absolutos sino
+una serie indexada Base 2018 igual a 100 comparable enero-octubre. Eso revela
+de inmediato que el delito muto: mientras el Robo cayo casi a la mitad,
+Extorsion y Estafa se multiplicaron varias veces [COMPLETAR MULTIPLICADORES
+FINALES Y MATIZ HONESTO 2025-2026*].
+Paso 3, eliminar desorden: retiramos la categoria residual 'Otros', eliminamos
+lineas de grilla y leyendas externas, dejando etiquetas directas al final de
+cada linea.
+Paso 4, capturar atencion: apagamos el contexto en gris neutro para dirigir la
+mirada del decisor unicamente hacia Extorsion en carmesi y Estafa en ambar."
+
+--------------------------------------------------------------------------------
+SLIDE 8: EVIDENCIA DE BRECHA, PARADOJA DE EMERGENCIA Y ACCION RECOMENDADA
+--------------------------------------------------------------------------------
+TITULO SUGERIDO:
+Decision Recomendada: Pasar del Patrullaje Reactivo a Inteligencia Focalizada
+
+OBJETIVO EN LA RUBRICA:
+- David Chira (Comunicacion del mensaje 25%): cerrar el argumento tecnico con
+  impacto economico cuantificado y recomendacion geografica accionable.
+
+CONTENIDO VISUAL EN DIAPOSITIVA:
+- Tres bloques de cierre de la historia (actualizar con cifras post-Maqueta_v2):
+  1) Impacto por caso: [COMPLETAR: S/ X por denuncia en Extorsion y Estafa vs.
+     S/ Y en Hurto] + tasa de resolucion [~9% - 11% vs. ~24% promedio].
+  2) Por que no basta el Estado de Emergencia: mejora tiempo de llegada [-10 min]
+     pero deja estancada la resolucion de delitos financieros/digitales.
+  3) Accion focalizada en 3 departamentos criticos: [COMPLETAR TOP 3 FOCOS Y
+     MULTIPLICADORES] con unidades de rastreo digital e inteligencia financiera.
+
+BORRADOR DE GUION ORAL (EXPOSITOR 4 - PARTE B) + PASE DE POSTA:
+"Si observamos la columna derecha, vemos por que el enfoque tradicional no
+basta: Extorsion y Estafa combinan las tasas de resolucion mas bajas con el
+mayor dano economico por caso [COMPLETAR MONTOS FINALES]. Y cuando cruzamos
+esto con el Estado de Emergencia confirmamos que llegar diez minutos antes con
+patrullaje callejero no resuelve delitos que operan por transferencias y lineas
+telefonicas. Por ello nuestra recomendacion ejecutiva es redirigir presupuesto
+hacia unidades especializadas de inteligencia financiera y rastreo digital,
+empezando por los tres focos de mayor crecimiento en extorsion: [COMPLETAR
+TOP 3 FOCOS]. [PASE DE POSTA]: Hasta aqui llega la evidencia de los datos;
+ahora [Nombre Expositor 5] compartira como trabajo y decidio nuestro equipo para
+hacer posible este resultado."
+
+
+================================================================================
+PARTE 5 - EXPOSITOR 5: REFLEXION DE EQUIPO (3 MIN), APRENDIZAJES Y CIERRE
+Duracion estimada: 3.0 minutos | Slides 9 y 10
+================================================================================
+
+--------------------------------------------------------------------------------
+SLIDE 9: COMUNICACION, ACUERDOS Y GESTION DE DECISIONES (RUBRICA ALCANDRE)
+--------------------------------------------------------------------------------
+TITULO SUGERIDO:
+Como Trabajamos: Acuerdos de Coordinacion, Quiebres y Soluciones del Equipo
+
+OBJETIVO EN LA RUBRICA:
+- Martin Alcandre: Comunicacion productiva (25%), Gestion de quiebres y
+  diferencias (20% - distinguir hechos e interpretaciones), Liderazgo consciente y
+  responsabilidad compartida (15%).
+
+CONTENIDO VISUAL EN DIAPOSITIVA:
+- Tres tarjetas en horizontal respondiendo con ejemplos reales:
+  1) ACUERDOS Y COORDINACION: Repositorio GitHub por ramas/PRs + separacion de
+     responsabilidades (Modelo Estrella -> Auditoria -> Maqueta v2 -> Codigo
+     modular -> Historia).
+  2) QUIEBRE / DECISION CLAVE (Hechos vs. Interpretaciones):
+     * Que paso: Categoria "Otros" (36.8%) y brechas de Maqueta v1 en P2/P4/P6.
+     * Hecho vs. Interpretacion: No borrar "Otros" ni improvisar codigo; iterar
+       a Maqueta v2 y aislar por filtro reversible.
+  3) RESPONSABILIDAD COMPARTIDA (5 integrantes): Breve mapa del aporte concreto
+     de cada miembro del equipo [PERSONALIZAR CON NOMBRES REALES].
+
+BORRADOR DE GUION ORAL (EXPOSITOR 5 - PARTE A):
+"Gracias [Nombre Expositor 4]. Para cerrar, compartimos los tres minutos de
+reflexion sobre nuestro proceso de trabajo como equipo de cinco personas.
+Primero, que acuerdo fue clave? Trabajar con un contrato claro de datos y
+diseno antes de programar: dividimos responsabilidades entre modelado estrella,
+auditoria escrita de hallazgos, maquetado, desarrollo modular en Python y
+narrativa, integrando todo mediante ramas y revisiones cruzadas en GitHub.
+Segundo, que dificultad o diferencia enfrentamos y como distinguimos hechos de
+interpretaciones? Cuando auditamos la primera version notamos dos quiebres:
+tres preguntas de negocio no estaban bien cubiertas y la categoria 'Otros'
+agrupaba casi 37% del volumen total. Una interpretacion rapida habria sido
+borrar esos registros del dataset o parchar graficos directamente. En cambio
+revisamos los hechos en los datos, conversamos el criterio metodologico y
+acordamos redisenar primero una Maqueta v2 para implementar filtros transparentes
+sin alterar la fuente original."
+
+--------------------------------------------------------------------------------
+SLIDE 10: APRENDIZAJES TRANSFERIBLES Y CIERRE MEMORABLE
+--------------------------------------------------------------------------------
+TITULO SUGERIDO:
+Aprendizajes Transferibles y Conclusion Final
+
+OBJETIVO EN LA RUBRICA:
+- Martin Alcandre: Reflexion y aprendizaje (10%) + Cierre memorable (30%).
+- Responder a: "Que aprendizaje aplicarian en un futuro proyecto profesional?"
+
+CONTENIDO VISUAL EN DIAPOSITIVA:
+- 3 aprendizajes concretos para proyectos futuros:
+  1) Auditar comparabilidad y ruido antes de calcular KPIs (anios incompletos y
+     bolsas residuales).
+  2) Validar siempre volumen absoluto contra riesgo per capita y dano unitario.
+  3) Maquetar la historia y la accion antes de pulir codigo visual.
+- Frase de cierre destacada (mismo tono de apertura):
+  "Cuando los datos distinguen volumen de impacto, el presupuesto deja de
+  reaccionar tarde y empieza a resolver."
+
+BORRADOR DE GUION ORAL (EXPOSITOR 5 - PARTE B Y CIERRE):
+"Como tercer punto, que aprendizaje nos llevamos a nuestros proyectos
+profesionales? Que en cualquier industria —construccion, seguridad o gestion
+publica— promediar sin segmentar o comparar anios incompletos lleva a invertir
+donde hay mas ruido y no donde hay mayor impacto. Validar una maqueta en equipo
+antes de desarrollar evita retrabajos y alinea al area tecnica con quien toma
+las decisiones. Para concluir: los datos del Observatorio SIDPOL muestran que
+medir mejor no sirve solo para reportar cifras; cuando pasamos de contar
+denuncias a cruzar crecimiento, perdida por caso y resolucion real, queda
+claro hacia donde dirigir los recursos. Muchas gracias; quedamos atentos a sus
+preguntas."
+(Nota: si el profesor pide escuchar brevemente a todos sobre su aporte en la
+reflexion final, cada integrante tiene lista su frase de 15 segundos sobre el
+modulo que lidero).
+
+
+================================================================================
+CHECKLIST PRE-EXPOSICION PARA EL EQUIPO DE 5 (CUANDO MAQUETA V2 ESTE EN CODIGO)
+================================================================================
+1. Actualizar todos los campos [COMPLETAR...] con las cifras reales medidas en la
+   version final de la app tras implementar Maqueta_v2.excalidraw.
+2. Tomar capturas limpias en alta resolucion de Pagina 1 (con y sin toggle
+   "Otros") y Pagina 2 como respaldo en las Slides 6 y 7 por si falla el proyector
+   o el servidor local.
+3. Definir quien opera el mouse/teclado durante el demo de Pagina 1 y Pagina 2
+   (se recomienda que el Expositor 3 o un companero designado haga los clics
+   mientras habla, evitando silencios incomodos).
+4. Ensayar con cronometro completo al menos 2 veces cuidando las frases de pase
+   de posta entre los 5 expositores.
+5. Repasar las 8 respuestas del documento 01_Guia_Rubrica_y_Defensa.md para que
+   cualquiera de los 5 pueda contestar preguntas del jurado sobre su area y
+   sobre las decisiones globales.

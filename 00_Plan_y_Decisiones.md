@@ -14,7 +14,7 @@
 - [❓ Listado de Preguntas de Negocio (P1–P6)](./Posibles%20Preguntas.md)
 - [🎨 Maqueta en Excalidraw v2 — Vigente (Pág. 1 Exploratorio + Pág. 2 Aclaratorio)](./presentacion/Maqueta_v2.excalidraw) *(versión inicial en [`Maqueta.excalidraw`](./presentacion/Maqueta.excalidraw))*
 - [🧭 Guía de Rúbrica, Hallazgos y Defensa (Q&A)](./presentacion/01_Guia_Rubrica_y_Defensa.md)
-- [🎤 Indicaciones de Diapositivas y Guion (5 Expositores — Borrador)](./presentacion/02_Indicaciones_Diapositivas_y_Guion_5_Expositores.txt)
+- [🎤 Indicaciones de Diapositivas y Guion (5 Expositores — Final v2)](./presentacion/02_Indicaciones_Diapositivas_y_Guion_5_Expositores.txt)
 - [🔍 Auditoría y Hallazgos Detectados](./hallazgos/00_Resumen_Hallazgos.md)
 - [💻 Aplicación Streamlit + DuckDB (`app/app.py`)](./app/app.py)
 
@@ -55,13 +55,12 @@
 - [x] Publicación del repositorio en GitHub (cuenta UTEC) con flujo de ramas y Pull Requests.
 - [x] **PR #1 (`feat/fix-findings-and-bugs`):** Corrección de bugs P0, cierre de brechas `P2`/`P4`/`P6`, migración a **DuckDB**, implementación inicial de Página 2 y modularización de `app/` (`app.py`, `db.py`, `ui.py`, `views/`).
 - [x] **PR #2 (`feat/visual-improves`):** Tema Verde Petróleo (`app/.streamlit/config.toml`), migración a `st.navigation` y `st.html` sin hackeos de `data-testid`.
-- [x] **Rama actual (`feat/dashboard-v2`):** Refinamiento de `Posibles Preguntas.md`, diseño de `Maqueta_v2.excalidraw`, creación de `01_Guia_Rubrica_y_Defensa.md` y borrador `02_Indicaciones_Diapositivas_y_Guion_5_Expositores.txt`, e implementación completa de `Maqueta_v2` en `app/` (exclusión por defecto de `"Otros"`, tarjetas blancas `.st-key-card_*` y corrección de eje categórico en `P1`).
+- [x] **Rama actual (`feat/dashboard-v2`):** Refinamiento de `Posibles Preguntas.md`, diseño de `Maqueta_v2.excalidraw`, creación de `01_Guia_Rubrica_y_Defensa.md`, implementación completa de `Maqueta_v2` en `app/` (exclusión por defecto de `"Otros"`, tarjetas blancas `.st-key-card_*` y corrección de eje categórico en `P1`) y cierre del guion v2 con cifras verificadas en DuckDB (`02_Indicaciones_Diapositivas_y_Guion_5_Expositores.txt`).
 - [ ] **Pendiente para cierre y sustentación:**
   1. Mergear `feat/dashboard-v2` a `main` mediante Pull Request.
-  2. Completar los marcadores `[COMPLETAR...]` en `presentacion/02_Indicaciones_Diapositivas_y_Guion_5_Expositores.txt` con las cifras definitivas ya verificadas en `app/`.
-  3. Tomar capturas de alta calidad de `Maqueta_v2.excalidraw` y de ambos dashboards en ejecución (`http://localhost:8501`).
-  4. Construir la presentación final (`.pptx` / Google Slides) en `presentacion/` con los 5 bloques definidos.
-  5. Asignar los 5 roles de exposición, ensayar tiempos (~13–14 min + 3 min de reflexión) y repasar el banco de Q&A (`presentacion/01_Guia_Rubrica_y_Defensa.md`).
+  2. Tomar capturas de alta calidad de `Maqueta_v2.excalidraw` y de ambos dashboards en ejecución (`http://localhost:8501`).
+  3. Construir la presentación final (`.pptx` / Google Slides) en `presentacion/` con los 5 bloques definidos.
+  4. Asignar los 5 nombres/roles de exposición, ensayar tiempos (~13–14 min + 3 min de reflexión) y repasar el banco de Q&A (`presentacion/01_Guia_Rubrica_y_Defensa.md`).
 
 ### 📝 Registro de Acuerdos y Decisiones
 - **2026-11-22 (10:54) — Acuerdo de Stack:** Se define **Streamlit + DuckDB** como stack del proyecto.
@@ -99,6 +98,6 @@ final-project/
 │   ├── Maqueta.excalidraw                # Maqueta inicial (v1)
 │   ├── Maqueta_v2.excalidraw             # Maqueta vigente alineada a P1–P6 y Storytelling
 │   ├── 01_Guia_Rubrica_y_Defensa.md      # Cumplimiento de rúbrica, hallazgos y Q&A
-│   └── 02_Indicaciones_Diapositivas_y_Guion_5_Expositores.txt  # Borrador guion 5 expositores
+│   └── 02_Indicaciones_Diapositivas_y_Guion_5_Expositores.txt  # Guion v2 (5 expositores)
 └── imagenes/                             # Imágenes de ejemplo extraídas de indicaciones
 ```

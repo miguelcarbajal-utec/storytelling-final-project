@@ -104,7 +104,7 @@ storytelling-final-project/
 │   ├── Maqueta.excalidraw                 # Maqueta inicial (v1)
 │   ├── Maqueta_v2.excalidraw              # Maqueta vigente alineada a P1–P6 y Storytelling
 │   ├── 01_Guia_Rubrica_y_Defensa.md       # Checklist de rúbrica, hallazgos base y Q&A
-│   └── 02_Indicaciones_Diapositivas_y_Guion_5_Expositores.txt  # Borrador guion 5 expositores
+│   └── 02_Indicaciones_Diapositivas_y_Guion_5_Expositores.txt  # Guion v2 (5 expositores)
 └── imagenes/                              # Imágenes de referencia de las indicaciones
 ```
 
@@ -116,8 +116,8 @@ Consulta la bitácora completa en [`00_Plan_y_Decisiones.md`](./00_Plan_y_Decisi
 
 1. **P0–P3 (PR #1):** Bugs críticos corregidos, brechas `P1`–`P6` implementadas, migración a **DuckDB**, Dashboard Aclaratorio inicial y modularización en `app/`.
 2. **Estética y arquitectura Streamlit (PR #2):** Paleta **Verde Petróleo** (`app/.streamlit/config.toml`), navegación con `st.navigation` y componentes modernos con `st.html`.
-3. **Rediseño v2 y preparación de defensa (`feat/dashboard-v2`):** Maqueta v2 ([`Maqueta_v2.excalidraw`](./presentacion/Maqueta_v2.excalidraw)), exclusión por defecto de `"Otros"` (toggle en Pág. 1, filtrada en Pág. 2), tarjetas blancas con `.st-key-card_*`, guía de rúbrica/Q&A y borrador de guion para 5 expositores.
-4. **Pendiente:** Mergear `feat/dashboard-v2` a `main`, completar las cifras finales en [`02_Indicaciones_Diapositivas_y_Guion_5_Expositores.txt`](./presentacion/02_Indicaciones_Diapositivas_y_Guion_5_Expositores.txt), armar el deck final (`.pptx`/Slides) en `presentacion/` con capturas y ensayar la sustentación.
+3. **Rediseño v2 y preparación de defensa (`feat/dashboard-v2`):** Maqueta v2 ([`Maqueta_v2.excalidraw`](./presentacion/Maqueta_v2.excalidraw)), exclusión por defecto de `"Otros"` (toggle en Pág. 1, filtrada en Pág. 2), tarjetas blancas con `.st-key-card_*`, guía de rúbrica/Q&A y guion v2 con cifras verificadas para 5 expositores.
+4. **Pendiente:** Mergear `feat/dashboard-v2` a `main`, armar el deck final (`.pptx`/Slides) en `presentacion/` con capturas y ensayar la sustentación.
 
 ---
 

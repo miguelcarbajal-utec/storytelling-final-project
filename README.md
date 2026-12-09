@@ -75,7 +75,12 @@ storytelling-final-project/
 │   ├── 02_Brechas_Preguntas_Maqueta_Rubrica.md
 │   └── 03_Resumen_Dataset_y_Metricas_Base.md
 ├── app/                                   # Aplicación Streamlit + DuckDB
-│   ├── app.py
+│   ├── app.py                             # Punto de entrada y selector de páginas
+│   ├── db.py                              # Conexión DuckDB (esquema estrella) y filtros SQL
+│   ├── ui.py                              # Estilos CSS, formateadores y componentes compartidos
+│   ├── views/                             # Vistas del dashboard
+│   │   ├── exploratory.py                 # Página 1 · Exploratorio (P1–P6)
+│   │   └── explanatory.py                 # Página 2 · Aclaratorio (Storytelling)
 │   ├── requirements.txt
 │   └── dataset/                           # Única ruta oficial de datos (6 CSV SIDPOL + README.md)
 ├── presentacion/                          # Maqueta Excalidraw y futura presentación PPT

@@ -55,6 +55,26 @@ def format_compact(value, suffix=""):
     return text + suffix
 
 
+def format_pen(value):
+    if abs(value) >= 1_000_000:
+        return f"S/ {value / 1_000_000:,.0f} M"
+    if abs(value) >= 1_000:
+        return f"S/ {value / 1_000:,.0f} mil"
+    return f"S/ {value:,.0f}"
+
+
+def format_bar_vol(value):
+    if abs(value) >= 1_000_000:
+        return f"{value / 1_000_000:.1f}M"
+    if abs(value) >= 1_000:
+        return f"{value / 1_000:.0f}k"
+    return f"{value:.0f}"
+
+
+def short_modality(name):
+    return "Violencia F." if name == "Violencia contra la mujer e integrantes" else name
+
+
 def blank_axis(fig, showgrid=False):
     fig.update_xaxes(showgrid=showgrid, zeroline=False, tickfont=dict(size=9, color="#6f7f96"))
     fig.update_yaxes(showgrid=showgrid, zeroline=False, tickfont=dict(size=9, color="#6f7f96"))
@@ -246,11 +266,9 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-filtered = df.copy()
+filtered = df
 if year_choice != "2018–2026":
     filtered = filtered[filtered["Anio"] == int(year_choice)]
-else:
-    filtered = filtered
 if region_choice != "Todas":
     filtered = filtered[filtered["Departamento"] == region_choice]
 if modality_choice != "Todas":
@@ -267,54 +285,98 @@ weighted_time = (
     if total else 0
 )
 emergency = filtered[filtered["Estado_Emergencia"] == 1]
+emergency_total = emergency["Cantidad_Denuncias"].sum()
 emergency_time = (
     (emergency["Tiempo_Respuesta_Min"] * emergency["Cantidad_Denuncias"]).sum()
-    / emergency["Cantidad_Denuncias"].sum()
-    if emergency["Cantidad_Denuncias"].sum() else 0
+    / emergency_total
+    if emergency_total else 0
 )
+
+# Dynamic KPI subtitles & values
+years_present = sorted(filtered["Anio"].dropna().unique().astype(int))
+if not years_present:
+    kpi1_sub = "Sin registros para el filtro"
+elif len(years_present) == 9:
+    kpi1_sub = "9 años (2026*: Ene–Oct)"
+elif len(years_present) == 1:
+    yr = years_present[0]
+    kpi1_sub = f"Año {yr}* (Ene–Oct)" if yr == 2026 else f"Año {yr}"
+else:
+    kpi1_sub = f"{len(years_present)} años ({years_present[0]}–{years_present[-1]})"
+kpi1_val = f"{total / 1_000_000:.2f} M" if total >= 1_000_000 else format_compact(total)
+
+mod_kpi = filtered.groupby("Modalidad", as_index=False)[["Cantidad_Denuncias", "Casos_Resueltos"]].sum()
+mod_kpi = mod_kpi[mod_kpi["Cantidad_Denuncias"] > 0].copy()
+if mod_kpi.empty:
+    kpi2_sub = "Sin datos para el filtro"
+elif len(mod_kpi) == 1:
+    row = mod_kpi.iloc[0]
+    kpi2_sub = f"{format_compact(row['Casos_Resueltos'])} de {format_compact(row['Cantidad_Denuncias'])} casos"
+else:
+    mod_kpi["res_rate"] = mod_kpi["Casos_Resueltos"] / mod_kpi["Cantidad_Denuncias"] * 100
+    min_row = mod_kpi.loc[mod_kpi["res_rate"].idxmin()]
+    kpi2_sub = f"{short_modality(min_row['Modalidad'])}: {min_row['res_rate']:.1f}% (mín.)"
+
+loss_by_year = filtered.groupby("Anio")["Perdida_Economica_PEN"].sum()
+if loss_by_year.empty or loss == 0:
+    kpi3_sub = "Sin pérdida económica registrada"
+elif len(loss_by_year) == 1:
+    yr = int(loss_by_year.index[0])
+    kpi3_sub = f"Año {yr}* (Ene–Oct)" if yr == 2026 else f"Año {yr}"
+else:
+    peak_year = int(loss_by_year.idxmax())
+    peak_loss = loss_by_year.max()
+    kpi3_sub = f"Pico en {peak_year}: {format_pen(peak_loss)}"
+
+if total == 0:
+    kpi4_sub = "Sin datos para el filtro"
+elif emergency_total == 0:
+    kpi4_sub = "Sin registros en Emergencia"
+else:
+    diff_emerg = emergency_time - weighted_time
+    kpi4_sub = f"{emergency_time:.1f} min en Emergencia ({diff_emerg:+.1f} min)"
 
 # KPI cards
 k1, k2, k3, k4 = st.columns(4)
 with k1:
     st.markdown(
         f'<div class="kpi"><div class="kpi-label">DENUNCIAS TOTALES</div>'
-        f'<div class="kpi-value">{total / 1_000_000:.2f} M</div>'
-        '<div class="kpi-sub">9 años (2026*: Ene–Oct)</div></div>',
+        f'<div class="kpi-value">{kpi1_val}</div>'
+        f'<div class="kpi-sub">{kpi1_sub}</div></div>',
         unsafe_allow_html=True,
     )
 with k2:
     st.markdown(
         f'<div class="kpi red"><div class="kpi-label">TASA DE RESOLUCIÓN</div>'
         f'<div class="kpi-value red">{resolution_rate * 100:.1f}%</div>'
-        '<div class="kpi-sub">Extensión: 9.4% (mín.)</div></div>',
+        f'<div class="kpi-sub">{kpi2_sub}</div></div>',
         unsafe_allow_html=True,
     )
 with k3:
     st.markdown(
         f'<div class="kpi cyan"><div class="kpi-label">PÉRDIDA ECONÓMICA EST.</div>'
-        f'<div class="kpi-value">S/ {loss / 1_000_000:.3f} M</div>'
-        '<div class="kpi-sub">Pico en 2023: S/ 691 M</div></div>',
+        f'<div class="kpi-value">{format_pen(loss)}</div>'
+        f'<div class="kpi-sub">{kpi3_sub}</div></div>',
         unsafe_allow_html=True,
     )
 with k4:
     st.markdown(
         f'<div class="kpi blue"><div class="kpi-label">TIEMPO PROM. RESPUESTA</div>'
         f'<div class="kpi-value blue">{weighted_time:.1f} min</div>'
-        f'<div class="kpi-sub">±0.0 min en Emergencia</div></div>',
+        f'<div class="kpi-sub">{kpi4_sub}</div></div>',
         unsafe_allow_html=True,
     )
 
 # Annual evolution
-annual = filtered.groupby("Anio", as_index=False)["Cantidad_Denuncias"].sum()
-annual["rate"] = (
+annual = (
     filtered.assign(_digital=filtered["ID_Canal"].eq(1).astype(int) * filtered["Cantidad_Denuncias"])
-    .groupby("Anio")["_digital"].sum()
-    / filtered.groupby("Anio")["Cantidad_Denuncias"].sum()
-).values * 100
-annual["color"] = annual["Anio"].apply(lambda y: "#173b7a" if y == 2023 else "#ccd0e9")
-annual["color"] = annual["Anio"].apply(
-    lambda y: "#5e78a5" if y == 2024 else ("#173b7a" if y == 2023 else "#cfd5ee")
+    .groupby("Anio", as_index=False)[["Cantidad_Denuncias", "_digital"]]
+    .sum()
+    .sort_values("Anio")
 )
+annual["rate"] = (
+    annual["_digital"] / annual["Cantidad_Denuncias"].replace(0, pd.NA) * 100
+).fillna(0.0)
 annual["color"] = annual["Anio"].apply(
     lambda y: "#173b7a" if y == 2023 else ("#677fa8" if y == 2024 else "#ccd3ee")
 )
@@ -328,7 +390,7 @@ annual_fig.add_trace(
         text=[f"{v/1000:.0f}k" for v in annual["Cantidad_Denuncias"]],
         textposition="outside",
         textfont=dict(size=8, color="#52647a"),
-        hovertemplate="%{x}: %{y:.0f} mil denuncias<extra></extra>",
+        hovertemplate="%{x}: %{y:,.0f} mil denuncias<extra></extra>",
         width=0.58,
     )
 )
@@ -339,13 +401,12 @@ annual_fig.add_trace(
         mode="lines+markers",
         line=dict(color="#087ed1", width=2),
         marker=dict(size=6, color="#087ed1"),
-        text=[f"{v:.1f}% " for v in annual["rate"]],
-        textposition="top center",
-        textfont=dict(size=8, color="#087ed1"),
         yaxis="y2",
-        hovertemplate="%{x}: %{y:.1f}% resuelto<extra></extra>",
+        hovertemplate="%{x}: %{y:.1f}% denuncia digital<extra></extra>",
     )
 )
+y1_max = (annual["Cantidad_Denuncias"].max() / 1000) if not annual.empty else 1
+y2_max = annual["rate"].max() if not annual.empty else 0
 annual_fig.update_layout(
     height=205,
     margin=dict(l=25, r=22, t=16, b=24),
@@ -353,40 +414,46 @@ annual_fig.update_layout(
     showlegend=False,
     paper_bgcolor="rgba(0,0,0,0)",
     plot_bgcolor="rgba(0,0,0,0)",
-    yaxis=dict(range=[0, max(annual["Cantidad_Denuncias"] / 1000) * 1.22], showticklabels=False, showgrid=False),
-    yaxis2=dict(range=[0, max(30, annual["rate"].max() * 1.25)], overlaying="y", side="right", showticklabels=False, showgrid=False),
+    yaxis=dict(range=[0, max(1, y1_max) * 1.22], showticklabels=False, showgrid=False),
+    yaxis2=dict(range=[0, max(30, y2_max * 1.25)], overlaying="y", side="right", showticklabels=False, showgrid=False),
 )
 annual_fig.update_xaxes(tickfont=dict(size=9, color="#657790"), showgrid=False, zeroline=False)
 
 # Modality bars
 mod = (
-    filtered.groupby("Modalidad", as_index=False)["Cantidad_Denuncias"].sum()
+    filtered.groupby("Modalidad", as_index=False)[["Cantidad_Denuncias", "Casos_Resueltos"]]
+    .sum()
     .sort_values("Cantidad_Denuncias")
 )
-mod_total = mod["Cantidad_Denuncias"].sum()
-mod["share"] = mod["Cantidad_Denuncias"] / mod_total * 100
+mod["resolution_rate"] = (
+    mod["Casos_Resueltos"] / mod["Cantidad_Denuncias"].replace(0, pd.NA) * 100
+).fillna(0.0)
 
 modal_fig = go.Figure()
-for i, row in mod.iterrows():
+for _, row in mod.iterrows():
     modal_fig.add_trace(
         go.Bar(
             x=[row["Cantidad_Denuncias"] / 1_000_000],
             y=[row["Modalidad"]],
             orientation="h",
             marker=dict(color=("#ef3b43" if "Extorsión" in row["Modalidad"] else ("#d9e1f4" if row["Modalidad"] in ["Estafa", "Secuestro"] else "#4c75ad"))),
-            text=f"{row['Cantidad_Denuncias']/1_000_000:.1f}M ({row['share']:.1f}%)",
+            text=f"{format_bar_vol(row['Cantidad_Denuncias'])} ({row['resolution_rate']:.1f}%)",
             textposition="outside",
             textfont=dict(size=8, color="#52647a"),
+            customdata=[[row["Cantidad_Denuncias"], row["Casos_Resueltos"], row["resolution_rate"]]],
+            hovertemplate="%{y}: %{customdata[0]:,.0f} denuncias · %{customdata[1]:,.0f} resueltos (%{customdata[2]:.1f}%)<extra></extra>",
             showlegend=False,
             width=0.42,
         )
     )
+mod_max_x = (mod["Cantidad_Denuncias"].max() / 1_000_000) if not mod.empty else 1
 modal_fig.update_layout(
     height=205,
-    margin=dict(l=92, r=36, t=8, b=18),
+    margin=dict(l=92, r=42, t=8, b=18),
     paper_bgcolor="rgba(0,0,0,0)",
     plot_bgcolor="rgba(0,0,0,0)",
     bargap=0.12,
+    xaxis=dict(range=[0, max(0.001, mod_max_x) * 1.28]),
 )
 modal_fig.update_xaxes(showticklabels=False, showgrid=False, zeroline=False)
 modal_fig.update_yaxes(tickfont=dict(size=9, color="#52647a"), showgrid=False, zeroline=False)
@@ -405,23 +472,27 @@ region_names = regions["Departamento"].replace(
 )
 
 region_fig = go.Figure()
-region_fig.add_trace(
-    go.Bar(
-        y=region_names,
-        x=regions["Cantidad_Denuncias"] / 1_000_000,
-        orientation="h",
-        marker=dict(color=["#173b7a" if i == regions["Cantidad_Denuncias"].idxmax() else "#607ba3" for i in regions.index]),
-        text=[f"{v/1_000_000:.1f} M" for v in regions["Cantidad_Denuncias"]],
-        textposition="outside",
-        textfont=dict(size=8, color="#52647a"),
-        width=0.42,
+if not regions.empty:
+    top_region_idx = regions["Cantidad_Denuncias"].idxmax()
+    region_fig.add_trace(
+        go.Bar(
+            y=region_names,
+            x=regions["Cantidad_Denuncias"] / 1_000_000,
+            orientation="h",
+            marker=dict(color=["#173b7a" if i == top_region_idx else "#607ba3" for i in regions.index]),
+            text=[format_bar_vol(v) for v in regions["Cantidad_Denuncias"]],
+            textposition="outside",
+            textfont=dict(size=8, color="#52647a"),
+            width=0.42,
+        )
     )
-)
+region_max_x = (regions["Cantidad_Denuncias"].max() / 1_000_000) if not regions.empty else 1
 region_fig.update_layout(
     height=190,
     margin=dict(l=108, r=42, t=5, b=12),
     paper_bgcolor="rgba(0,0,0,0)",
     plot_bgcolor="rgba(0,0,0,0)",
+    xaxis=dict(range=[0, max(0.001, region_max_x) * 1.2]),
 )
 region_fig.update_xaxes(showticklabels=False, showgrid=False, zeroline=False)
 region_fig.update_yaxes(tickfont=dict(size=9, color="#52647a"), showgrid=False, zeroline=False)

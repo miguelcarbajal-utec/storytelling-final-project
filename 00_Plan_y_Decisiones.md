@@ -81,13 +81,16 @@ final-project/
 │   ├── 01_Bugs_y_Deuda_Tecnica_App.md
 │   ├── 02_Brechas_Preguntas_Maqueta_Rubrica.md
 │   └── 03_Resumen_Dataset_y_Metricas_Base.md
-├── app/                                  # Aplicación Streamlit (+ migración a DuckDB)
-│   ├── app.py
-│   ├── main.py                           # (Por eliminar: plantilla PyCharm)
+├── app/                                  # Aplicación Streamlit + DuckDB
+│   ├── app.py                            # Punto de entrada y selector de páginas
+│   ├── db.py                             # Conexión DuckDB (esquema estrella) y filtros SQL
+│   ├── ui.py                             # Estilos CSS, formateadores y componentes compartidos
+│   ├── views/                            # Vistas del dashboard
+│   │   ├── exploratory.py                # Página 1 · Exploratorio (P1–P6)
+│   │   └── explanatory.py                # Página 2 · Aclaratorio (Storytelling)
 │   ├── requirements.txt
-│   └── dataset/                          # 6 CSV del modelo estrella SIDPOL (~18.6 MB total)
+│   └── dataset/                          # Única ruta oficial: 6 CSV SIDPOL + README.md (~18.6 MB)
 ├── presentacion/                         # Maqueta Excalidraw y futura PPT
 │   └── Maqueta.excalidraw
-├── imagenes/                             # Imágenes de ejemplo extraídas de indicaciones
-└── data/                                 # Carpeta vacía (evaluar consolidar con app/dataset)
+└── imagenes/                             # Imágenes de ejemplo extraídas de indicaciones
 ```

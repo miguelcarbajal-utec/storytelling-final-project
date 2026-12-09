@@ -17,22 +17,22 @@
 ## 🎯 Backlog Priorizado para el Equipo
 
 ### 🔴 Prioridad 0 — Corrección de Bugs Críticos (`app/app.py`)
-- [ ] **Corregir gráfico `modal_fig` (`L367`):** Actualmente grafica `% participación del total` (`share`) en lugar de `% tasa de resolución` (`Casos_Resueltos / Cantidad_Denuncias`).
-- [ ] **Eliminar hardcodes y typo en KPIs (`L286-305`):**
+- [x] **Corregir gráfico `modal_fig` (`L367`):** Actualmente grafica `% participación del total` (`share`) en lugar de `% tasa de resolución` (`Casos_Resueltos / Cantidad_Denuncias`).
+- [x] **Eliminar hardcodes y typo en KPIs (`L286-305`):**
   - Corregir `"Extensión: 9.4% (mín.)"` → dinámico según filtros + ortografía `"Extorsión"`.
   - Corregir formato de pérdida económica (`S/ 4,093 M`) y subtítulo dinámico de pico anual.
   - Usar `emergency_time` (ya calculado en `L270-274`) en lugar de `"±0.0 min en Emergencia"`.
-- [ ] **Corregir tooltip de `annual_fig` (`L346`):** Cambiar `"% resuelto"` por `"% denuncia digital"` y limpiar asignaciones repetidas de `annual["color"]` (`L314-320`).
+- [x] **Corregir tooltip de `annual_fig` (`L346`):** Cambiar `"% resuelto"` por `"% denuncia digital"` y limpiar asignaciones repetidas de `annual["color"]` (`L314-320`).
 
 ### 🟠 Prioridad 1 — Brechas de Preguntas de Negocio (`P1`–`P6`)
-- [ ] **P2 (Estacionalidad mensual 2026 vs 2025):** Agregar visualización o vista comparativa mensual 2026 vs mismo periodo 2025 (Ene–Oct).
-- [ ] **P4 (Riesgo por 10,000 hab. y drill-down distrital):** Aprovechar `Poblacion_Estimada` de `Dim_Ubicacion.csv` para mostrar tasa por cada 10,000 habitantes y habilitar el detalle distrital (1,840 distritos) prometido en el subtítulo.
-- [ ] **P6 (Evaluación Estado de Emergencia):** Agregar comparativa explícita de **tiempo de respuesta** y **tasa de resolución** entre zonas con y sin Estado de Emergencia.
+- [x] **P2 (Estacionalidad mensual 2026 vs 2025):** Agregar visualización o vista comparativa mensual 2026 vs mismo periodo 2025 (Ene–Oct).
+- [x] **P4 (Riesgo por 10,000 hab. y drill-down distrital):** Aprovechar `Poblacion_Estimada` de `Dim_Ubicacion.csv` para mostrar tasa por cada 10,000 habitantes y habilitar el detalle distrital (1,840 distritos) prometido en el subtítulo.
+- [x] **P6 (Evaluación Estado de Emergencia):** Agregar comparativa explícita de **tiempo de respuesta** y **tasa de resolución** entre zonas con y sin Estado de Emergencia.
 
 ### 🟡 Prioridad 2 — Arquitectura DuckDB + Página 2 (Storytelling)
-- [ ] Agregar `duckdb` a `app/requirements.txt` y migrar `load_data()` + agregaciones a consultas SQL con DuckDB.
-- [ ] Implementar la **Página 2: Dashboard Aclaratorio** diseñada en `presentacion/Maqueta.excalidraw` (evolución indexada Base 2018=100, brecha de resolución y pérdida económica de Estafa/Extorsión, y bloque de acción recomendada en los 3 focos críticos).
+- [x] Agregar `duckdb` a `app/requirements.txt` y migrar `load_data()` + agregaciones a consultas SQL con DuckDB.
+- [x] Implementar la **Página 2: Dashboard Aclaratorio** diseñada en `presentacion/Maqueta.excalidraw` (evolución indexada Base 2018=100, brecha de resolución y pérdida económica de Estafa/Extorsión, y bloque de acción recomendada en los 3 focos críticos).
 
 ### 🟢 Prioridad 3 — Higiene del Repositorio GitHub
-- [ ] Eliminar plantilla vacía `app/main.py` de PyCharm.
-- [ ] Consolidar el uso de `app/dataset/` vs `data/` para no confundir rutas entre compañeros.
+- [x] Eliminar plantilla vacía `app/main.py` de PyCharm.
+- [x] Consolidar el uso de `app/dataset/` vs `data/` para no confundir rutas entre compañeros.

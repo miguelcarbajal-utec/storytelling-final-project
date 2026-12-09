@@ -11,15 +11,15 @@ Análisis exploratorio y narrativa visual con datos (**Data Storytelling**) sobr
 ## 🎯 Entregables del Proyecto
 
 1. **Presentación (`presentacion/`):** Contexto del dataset, listado de preguntas de negocio ([`Posibles Preguntas.md`](./Posibles%20Preguntas.md)) y maqueta de diseño ([`presentacion/Maqueta.excalidraw`](./presentacion/Maqueta.excalidraw)).
-2. **Dashboard Exploratorio (`app/` — Página 1):** Exploración interactiva por año, región, modalidad y canal para responder las preguntas de negocio.
-3. **Dashboard Aclaratorio (`app/` — Página 2, en desarrollo):** Narrativa enfocada en el hallazgo central (*explosión de Extorsión y Estafa vs. caída del Robo tradicional, brecha de resolución y focalización en 3 focos críticos*).
+2. **Dashboard Exploratorio (`app/` — Página 1):** Exploración interactiva por año, región, modalidad y canal para responder las preguntas de negocio (`P1`–`P6`).
+3. **Dashboard Aclaratorio (`app/` — Página 2):** Narrativa enfocada en el hallazgo central (*explosión de Extorsión y Estafa vs. caída del Robo tradicional, brecha de resolución y focalización en 3 focos críticos*).
 
 ---
 
 ## 🛠️ Stack Tecnológico
 
 - **Frontend / Dashboards:** Python + [Streamlit](https://streamlit.io/) + [Plotly](https://plotly.com/python/)
-- **Motor Analítico:** [DuckDB](https://duckdb.org/) *(en migración desde Pandas para consultar directamente los CSV del modelo estrella mediante SQL)*
+- **Motor Analítico:** [DuckDB](https://duckdb.org/) *(consultas SQL sobre los 6 CSV del modelo estrella)*
 - **Prototipado / Maqueta:** Excalidraw
 
 ---
@@ -74,25 +74,25 @@ storytelling-final-project/
 │   ├── 01_Bugs_y_Deuda_Tecnica_App.md
 │   ├── 02_Brechas_Preguntas_Maqueta_Rubrica.md
 │   └── 03_Resumen_Dataset_y_Metricas_Base.md
-├── app/                                   # Aplicación Streamlit
+├── app/                                   # Aplicación Streamlit + DuckDB
 │   ├── app.py
 │   ├── requirements.txt
-│   └── dataset/                           # 6 CSV del modelo estrella SIDPOL
+│   └── dataset/                           # Única ruta oficial de datos (6 CSV SIDPOL + README.md)
 ├── presentacion/                          # Maqueta Excalidraw y futura presentación PPT
 │   └── Maqueta.excalidraw
-├── imagenes/                              # Imágenes de referencia de las indicaciones
-└── data/                                  # Notas auxiliares de validación de datos
+└── imagenes/                              # Imágenes de referencia de las indicaciones
 ```
 
 ---
 
-## 📌 Estado Actual y Próximos Pasos
+## 📌 Estado Actual
 
 Consulta el tablero detallado en [`hallazgos/00_Resumen_Hallazgos.md`](./hallazgos/00_Resumen_Hallazgos.md):
 
-1. **P0 — Correcciones en `app/app.py`:** Corregir cálculo de `% Casos Resueltos` en el gráfico por modalidad, reemplazar KPIs *hardcodeados* (typo `"Extensión"` y `"±0.0 min en Emergencia"`) y ajustar tooltips.
-2. **P1 — Brechas frente a `P1`–`P6`:** Añadir comparativa mensual `2026 vs. 2025` (`P2`), tasa por cada `10,000` habitantes + detalle distrital (`P4`) y comparativa explícita con/sin `Estado_Emergencia` (`P6`).
-3. **P2 — DuckDB + Página 2:** Migrar la carga y agregaciones a **DuckDB** e implementar el **Dashboard Aclaratorio** según `presentacion/Maqueta.excalidraw`.
+1. **P0 — Bugs críticos:** Corregidos (`modal_fig` con `% Casos Resueltos`, KPIs dinámicos y tooltips).
+2. **P1 — Brechas `P1`–`P6`:** Implementadas comparativa `2026* vs. 2025` (`P2`), tasa por `10,000` hab. + detalle distrital (`P4`) y comparativa `Estado_Emergencia` (`P6`).
+3. **P2 — DuckDB + Página 2:** Migración completa a **DuckDB** e implementación del **Dashboard Aclaratorio**.
+4. **P3 — Higiene del repositorio:** Eliminado `app/main.py` y consolidada la ruta única de datos en `app/dataset/`.
 
 ---
 

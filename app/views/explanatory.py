@@ -2,7 +2,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from db import get_db
-from ui import PALETTE, PLOTLY_CONFIG, format_pen, render_footer, short_modality, short_region
+from ui import PALETTE, PLOTLY_CONFIG, format_pen, render_banner, render_footer, short_modality, short_region
 
 
 def _fetch_story_data(cur):
@@ -243,17 +243,11 @@ def render_explanatory_page():
     """Render Page 2: Explanatory Storytelling Dashboard based on Maqueta.excalidraw."""
     cur = get_db().cursor()
 
-    st.html(
-        """
-        <div class="topbar-story">
-          <div>
-            <div class="brand-kicker">OBSERVATORIO SIDPOL · DASHBOARD ACLARATORIO</div>
-            <div class="story-headline">Crear unidades especializadas en Extorsión y Estafa:</div>
-            <div class="story-sub">los únicos delitos que se dispararon desde 2018 y hoy tienen la menor tasa de resolución.</div>
-          </div>
-          <div class="story-badge">STORYTELLING · 2018–2026</div>
-        </div>
-        """
+    render_banner(
+        "OBSERVATORIO SIDPOL · DASHBOARD ACLARATORIO",
+        "Crear unidades especializadas en Extorsión y Estafa:",
+        "los únicos delitos que se dispararon desde 2018 y hoy tienen la menor tasa de resolución.",
+        badge="STORYTELLING · 2018–2026",
     )
 
     idx_df, gap_df, nat_res_rate, focos_df = _fetch_story_data(cur)
@@ -267,21 +261,17 @@ def render_explanatory_page():
     col_left, col_right = st.columns([58, 42])
     with col_left:
         with st.container(border=True):
-            st.html(
-                '<div class="chart-title" style="font-size:14px">1. El delito mutó: el robo cayó a la mitad, pero extorsión y estafa explotaron</div>'
-                '<div class="chart-subtitle">Evolución indexada de denuncias (Base 2018 = 100 | Ene–Oct comparable)</div>'
-            )
+            st.markdown("**1. El delito mutó: el robo cayó a la mitad, pero extorsión y estafa explotaron**")
+            st.caption("Evolución indexada de denuncias (Base 2018 = 100 | Ene–Oct comparable)")
             st.plotly_chart(idx_fig, width="stretch", config=PLOTLY_CONFIG)
-            st.html(
-                f'<div class="story-note">Fuente: SIDPOL 2018–2026 | Pérdida conjunta Extorsión + Estafa: <b>{format_pen(joint_loss_pen).replace(" M", " millones")}</b>.</div>'
+            st.caption(
+                f"Fuente: SIDPOL 2018–2026 | Pérdida conjunta Extorsión + Estafa: **{format_pen(joint_loss_pen).replace(' M', ' millones')}**."
             )
 
     with col_right:
         with st.container(border=True):
-            st.html(
-                '<div class="chart-title" style="font-size:14px">2. La brecha: menor resolución y mayor daño económico</div>'
-                '<div class="chart-subtitle">Tasa de resolución promedio (2018–2026) y pérdida acumulada</div>'
-            )
+            st.markdown("**2. La brecha: menor resolución y mayor daño económico**")
+            st.caption("Tasa de resolución promedio (2018–2026) y pérdida acumulada")
             st.plotly_chart(gap_fig, width="stretch", config=PLOTLY_CONFIG)
 
         st.html(

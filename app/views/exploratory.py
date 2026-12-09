@@ -10,6 +10,7 @@ from ui import (
     format_bar_vol,
     format_compact,
     format_pen,
+    render_banner,
     render_footer,
     render_kpi_card,
     short_modality,
@@ -17,35 +18,25 @@ from ui import (
 
 
 def _render_header_and_filters(opts):
-    """Render the dark header bar and overlaid selectbox filters."""
-    st.html(
-        """
-        <div class="topbar">
-          <div>
-            <div class="brand-kicker">OBSERVATORIO SIDPOL</div>
-            <div class="brand-title">Dashboard Exploratorio de Denuncias Policiales (2018–2026)</div>
-          </div>
-          <div></div><div></div><div></div>
-          <div></div>
-        </div>
-        """
+    """Render the hero banner and native filter controls."""
+    render_banner(
+        "OBSERVATORIO SIDPOL",
+        "Dashboard Exploratorio de Denuncias Policiales (2018–2026)",
+        "Análisis interactivo por año, región, modalidad y canal de registro",
+        badge="PÁGINA 1 · P1–P6",
     )
 
-    filter_col1, filter_col2, filter_col3, filter_col4, filter_col5 = st.columns([52, 12, 12, 12, 12])
-    with filter_col1:
-        st.html("<div style='height:1px'></div>")
-    with filter_col2:
-        year_choice = st.selectbox("Año", ["2018–2026"] + opts["years"])
-    with filter_col3:
-        region_choice = st.selectbox("Región", ["Todas"] + opts["regions"])
-    with filter_col4:
-        modality_choice = st.selectbox("Modalidad", ["Todas"] + opts["modalities"])
-    with filter_col5:
-        channel_choice = st.selectbox("Canal", ["Todos"] + opts["channels"])
+    with st.container(border=True):
+        c1, c2, c3, c4 = st.columns(4)
+        with c1:
+            year_choice = st.selectbox("Año", ["2018–2026"] + opts["years"])
+        with c2:
+            region_choice = st.selectbox("Región", ["Todas"] + opts["regions"])
+        with c3:
+            modality_choice = st.selectbox("Modalidad", ["Todas"] + opts["modalities"])
+        with c4:
+            channel_choice = st.selectbox("Canal", ["Todos"] + opts["channels"])
 
-    st.html(
-        "<style>div[data-testid='stHorizontalBlock']:has([data-testid='stSelectbox']){margin-top:-63px;min-height:63px;align-items:end}</style>"
-    )
     return year_choice, region_choice, modality_choice, channel_choice
 
 
@@ -406,10 +397,8 @@ def _render_geo_card(cur, where_sql, params, region_choice):
             else "Denuncias por cada 10,000 habitantes (Población Estimada)"
         )
         with c3_title_col:
-            st.html(
-                f'<div class="chart-title">{title_level} por {title_metric}</div>'
-                f'<div class="chart-subtitle">{sub_metric}</div>'
-            )
+            st.markdown(f"**{title_level} por {title_metric}**")
+            st.caption(sub_metric)
         st.plotly_chart(geo_fig, width="stretch", config=PLOTLY_CONFIG)
 
 
@@ -672,21 +661,18 @@ def render_exploratory_page():
     p2_fig, p2_subtitle = _build_monthly_p2_chart(cur, year_choice, region_choice, modality_choice, channel_choice)
     emerg_fig, p6_subtitle = _build_emergency_p6_chart(cur, where_sql, params)
 
-    st.html('<div style="height:1px"></div>')
     chart1, chart2 = st.columns([58, 42])
     with chart1:
         with st.container(border=True):
-            st.html(
-                '<div class="chart-title">Evolución Anual de Denuncias y Adopción del Canal Digital (2018–2026*)</div>'
-                f'<div class="chart-subtitle">Barras: Miles de denuncias | Línea verde petróleo: {digital_share:.1f}% Digital vs. {presencial_share:.1f}% Presencial</div>'
+            st.markdown("**Evolución Anual de Denuncias y Adopción del Canal Digital (2018–2026*)**")
+            st.caption(
+                f"Barras: Miles de denuncias | Línea verde petróleo: {digital_share:.1f}% Digital vs. {presencial_share:.1f}% Presencial"
             )
             st.plotly_chart(annual_fig, width="stretch", config=PLOTLY_CONFIG)
     with chart2:
         with st.container(border=True):
-            st.html(
-                '<div class="chart-title">Volumen y Tasa de Resolución por Modalidad</div>'
-                '<div class="chart-subtitle">Acumulado 2018–2026 | Etiqueta derecha: % Casos Resueltos</div>'
-            )
+            st.markdown("**Volumen y Tasa de Resolución por Modalidad**")
+            st.caption("Acumulado 2018–2026 | Etiqueta derecha: % Casos Resueltos")
             st.plotly_chart(modal_fig, width="stretch", config=PLOTLY_CONFIG)
 
     chart3, chart4 = st.columns([58, 42])
@@ -694,26 +680,20 @@ def render_exploratory_page():
         _render_geo_card(cur, where_sql, params, region_choice)
     with chart4:
         with st.container(border=True):
-            st.html(
-                '<div class="chart-title">Patrón Horario por Modalidad Delictiva (% de denuncias)</div>'
-                '<div class="chart-subtitle">Base para asignación de turnos de patrullaje localizado</div>'
-            )
+            st.markdown("**Patrón Horario por Modalidad Delictiva (% de denuncias)**")
+            st.caption("Base para asignación de turnos de patrullaje localizado")
             st.plotly_chart(heat_fig, width="stretch", config=PLOTLY_CONFIG)
 
     chart5, chart6 = st.columns([58, 42])
     with chart5:
         with st.container(border=True):
-            st.html(
-                '<div class="chart-title">Estacionalidad Mensual: 2026* vs. 2025 (Periodo Comparable Ene–Oct)</div>'
-                f'<div class="chart-subtitle">{p2_subtitle}</div>'
-            )
+            st.markdown("**Estacionalidad Mensual: 2026* vs. 2025 (Periodo Comparable Ene–Oct)**")
+            st.caption(p2_subtitle)
             st.plotly_chart(p2_fig, width="stretch", config=PLOTLY_CONFIG)
     with chart6:
         with st.container(border=True):
-            st.html(
-                '<div class="chart-title">Evaluación Estado de Emergencia: Respuesta vs. Resolución</div>'
-                f'<div class="chart-subtitle">{p6_subtitle}</div>'
-            )
+            st.markdown("**Evaluación Estado de Emergencia: Respuesta vs. Resolución**")
+            st.caption(p6_subtitle)
             st.plotly_chart(emerg_fig, width="stretch", config=PLOTLY_CONFIG)
 
     render_footer("PÁGINA 1 · EXPLORATORIO")

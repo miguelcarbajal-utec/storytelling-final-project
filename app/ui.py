@@ -1,3 +1,5 @@
+import html
+
 import streamlit as st
 
 PLOTLY_CONFIG = {"displayModeBar": False}
@@ -79,77 +81,44 @@ def short_region(name):
 
 
 def inject_styles():
-    """Inject the global dashboard stylesheet using native st.html."""
+    """Inject minimal CSS scoped to custom HTML components and bordered cards."""
     st.html(
         f"""
         <style>
-        :root {{
-          --teal-primary: {PALETTE["primary"]};
-          --teal-dark: {PALETTE["primary_dark"]};
-          --teal-deep: {PALETTE["primary_deep"]};
-          --border: {PALETTE["border"]};
+        [data-testid="stVerticalBlockBorderWrapper"] {{
+          background: {PALETTE["surface"]};
+          box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
         }}
-        html, body, [class*="css"] {{
-          font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }}
-        .stApp {{
-          background: {PALETTE["bg"]};
-        }}
-        header[data-testid="stHeader"] {{
-          height: 0;
-          background: transparent;
-        }}
-        [data-testid="stToolbar"], [data-testid="stDecoration"] {{
-          display: none;
-        }}
-        .block-container {{
-          max-width: none;
-          padding: 8px 30px 10px 30px;
-        }}
-        .topbar {{
-          min-height: 78px;
-          margin: 0 -30px;
+        .hero-banner {{
           background: linear-gradient(90deg, {PALETTE["primary_deep"]} 0%, {PALETTE["primary_mid"]} 52%, {PALETTE["primary_dark"]} 100%);
-          border-bottom: 1px solid #164E4A;
-          display: grid;
-          grid-template-columns: 52% repeat(4, 12%);
-          align-items: center;
-          padding: 0 31px;
-        }}
-        .topbar-story {{
-          margin: 0 -30px 12px -30px;
-          background: linear-gradient(90deg, {PALETTE["primary_deep"]} 0%, {PALETTE["primary_mid"]} 52%, {PALETTE["primary_dark"]} 100%);
-          border-bottom: 1px solid #164E4A;
-          padding: 16px 31px 18px 31px;
+          border: 1px solid #164E4A;
+          border-radius: 10px;
+          padding: 18px 22px;
           display: flex;
           justify-content: space-between;
           align-items: flex-start;
           gap: 16px;
         }}
-        .brand-kicker {{
+        .hero-kicker {{
           color: #5EEAD4;
-          font-size: 10px;
-          letter-spacing: 1.1px;
-          margin-bottom: 6px;
-        }}
-        .brand-title {{
-          color: #F0FDFA;
-          font-size: 17px;
+          font-size: 10.5px;
           font-weight: 600;
+          letter-spacing: 1.1px;
+          margin-bottom: 4px;
         }}
-        .story-headline {{
-          color: #ffffff;
+        .hero-title {{
+          color: #FFFFFF;
           font-size: 20px;
           font-weight: 700;
           line-height: 1.25;
           margin-bottom: 4px;
         }}
-        .story-sub {{
+        .hero-sub {{
           color: #CCFBF1;
           font-size: 13px;
           line-height: 1.35;
         }}
-        .story-badge {{
+        .hero-badge {{
           color: {PALETTE["primary_soft"]};
           font-size: 10.5px;
           letter-spacing: 1px;
@@ -157,28 +126,13 @@ def inject_styles():
           white-space: nowrap;
           padding-top: 2px;
         }}
-        [data-testid="stSelectbox"] label {{
-          color: {PALETTE["primary_soft"]} !important;
-          font-size: 10px !important;
-          margin-bottom: -5px;
-        }}
-        [data-testid="stSelectbox"] div[data-baseweb="select"] > div {{
-          background: #0D3435;
-          border: 1px solid #1E5B58;
-          min-height: 40px;
-          color: #F0FDFA;
-          font-size: 11.5px;
-        }}
-        [data-testid="stSelectbox"] svg {{
-          fill: #5EEAD4;
-        }}
         .kpi {{
           min-height: 98px;
           height: auto;
           background: {PALETTE["surface"]};
           border: 1px solid {PALETTE["border"]};
           border-left: 4px solid {PALETTE["primary"]};
-          border-radius: 7px;
+          border-radius: 8px;
           box-shadow: 0 1px 3px rgba(15, 23, 42, .07);
           padding: 14px 16px;
           display: flex;
@@ -209,36 +163,11 @@ def inject_styles():
           color: {PALETTE["text_secondary"]};
           font-size: 10.5px;
         }}
-        [data-testid="stVerticalBlockBorderWrapper"] {{
-          background: {PALETTE["surface"]};
-          border-color: {PALETTE["border"]} !important;
-          border-radius: 7px !important;
-          box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
-          padding: 10px 14px 4px 14px;
-        }}
-        .chart-title {{
-          color: {PALETTE["text_primary"]};
-          font-size: 13px;
-          font-weight: 600;
-          margin: 2px 0 4px 0;
-        }}
-        .chart-subtitle {{
-          color: {PALETTE["text_muted"]};
-          font-size: 10.5px;
-          margin-bottom: 2px;
-        }}
-        .story-note {{
-          color: {PALETTE["text_secondary"]};
-          font-size: 10.5px;
-          margin-top: 2px;
-          padding-top: 6px;
-          border-top: 1px solid {PALETTE["border"]};
-        }}
         .action-box {{
           background: {PALETTE["alert_bg"]};
           border: 1px solid {PALETTE["alert_border"]};
           border-left: 5px solid {PALETTE["alert"]};
-          border-radius: 7px;
+          border-radius: 8px;
           padding: 14px 16px;
           margin-top: 4px;
         }}
@@ -254,17 +183,25 @@ def inject_styles():
           font-size: 12.5px;
           line-height: 1.45;
         }}
-        .footer {{
-          height: 23px;
-          display: flex;
-          justify-content: space-between;
-          align-items: end;
-          color: {PALETTE["text_muted"]};
-          font-size: 9.5px;
-          padding: 0 2px;
-        }}
-        [data-testid="stVerticalBlock"] {{ gap: 10px; }}
         </style>
+        """
+    )
+
+
+def render_banner(kicker, title, subtitle="", badge=""):
+    """Render a consistent Deep Teal hero banner using st.html."""
+    sub_html = f'<div class="hero-sub">{html.escape(subtitle)}</div>' if subtitle else ""
+    badge_html = f'<div class="hero-badge">{html.escape(badge)}</div>' if badge else ""
+    st.html(
+        f"""
+        <div class="hero-banner">
+          <div>
+            <div class="hero-kicker">{html.escape(kicker)}</div>
+            <div class="hero-title">{html.escape(title)}</div>
+            {sub_html}
+          </div>
+          {badge_html}
+        </div>
         """
     )
 
@@ -274,16 +211,16 @@ def render_kpi_card(label, value, subtitle, card_variant="", value_variant=""):
     card_cls = f"kpi {card_variant}".strip()
     val_cls = f"kpi-value {value_variant}".strip()
     st.html(
-        f'<div class="{card_cls}"><div class="kpi-label">{label}</div>'
-        f'<div class="{val_cls}">{value}</div>'
-        f'<div class="kpi-sub">{subtitle}</div></div>'
+        f'<div class="{card_cls}"><div class="kpi-label">{html.escape(label)}</div>'
+        f'<div class="{val_cls}">{html.escape(str(value))}</div>'
+        f'<div class="kpi-sub">{html.escape(subtitle)}</div></div>'
     )
 
 
 def render_footer(page_label):
-    """Render the bottom attribution bar for a dashboard page."""
-    st.html(
-        '<div class="footer"><div>Fuente: Sistema de Denuncias Policiales (SIDPOL) 2018–2026 '
-        '(DuckDB · Modelo Estrella: 378,187 registros) | *2026: Enero–Octubre.</div>'
-        f"<div>{page_label}</div></div>"
+    """Render the bottom attribution bar using native Streamlit primitives."""
+    st.divider()
+    st.caption(
+        "Fuente: Sistema de Denuncias Policiales (SIDPOL) 2018–2026 "
+        f"(DuckDB · Modelo Estrella: 378,187 registros) | *2026: Enero–Octubre · **{page_label}**"
     )

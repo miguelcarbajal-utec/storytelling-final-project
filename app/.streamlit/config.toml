@@ -1,9 +1,18 @@
 [theme]
+base = "light"
 primaryColor = "#0F766E"
 backgroundColor = "#F4F6F9"
 secondaryBackgroundColor = "#FFFFFF"
 textColor = "#0F172A"
+borderColor = "#E2E8F0"
+baseRadius = "0.5rem"
+showWidgetBorder = true
 font = "sans serif"
+paddingTop = "1rem"
+paddingBottom = "1.5rem"
+redColor = "#BE123C"
+blueColor = "#0E7490"
+orangeColor = "#C2410C"
 
 [client]
 toolbarMode = "minimal"

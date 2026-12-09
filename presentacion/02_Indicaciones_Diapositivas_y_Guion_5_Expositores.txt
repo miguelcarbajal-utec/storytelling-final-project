@@ -4,10 +4,9 @@ OBSERVATORIO SIDPOL - INDICACIONES PARA DIAPOSITIVAS Y GUION DE EXPOSICION
 CURSO:        CMT8002 - Comunicacion efectiva y storytelling con datos
 DOCENTES:     David Chira (Tecnico / Storytelling) | Martin Alcandre (Liderazgo)
 VERSION:      PRIMER BORRADOR (v1) - ESTRUCTURA PARA 5 EXPOSITORES
-ESTADO:       Pendiente implementar recomendaciones de Maqueta_v2.excalidraw
-              en la app Streamlit para reemplazar los marcadores entre corchetes
-              [COMPLETAR TRAS IMPLEMENTAR MAQUETA_V2] con cifras y capturas
-              definitivas.
+ESTADO:       Maqueta_v2.excalidraw ya implementada en app/ (feat/dashboard-v2).
+              Pendiente reemplazar los marcadores [COMPLETAR...] con las cifras
+              definitivas de la app y adjuntar capturas para cerrar el guion v2.
 
 REGLA DE ORO PARA 5 EXPOSITORES
 -------------------------------

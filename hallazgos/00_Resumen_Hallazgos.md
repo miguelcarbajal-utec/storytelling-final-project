@@ -1,7 +1,8 @@
 # 🔍 Hallazgos y Auditoría Técnica — Observatorio SIDPOL
 
-> **Fecha de revisión:** 22 de noviembre de 2026  
-> **Alcance:** Revisión de `app/app.py`, `app/requirements.txt`, `app/dataset/`, `Posibles Preguntas.md`, `presentacion/Maqueta.excalidraw` y alineación con `Rubrica_CMT8002.md`.  
+> **Fecha de revisión inicial:** 22 de noviembre de 2026  
+> **Estado:** ✅ **Cerrada (9 de diciembre de 2026)** — Todos los ítems `P0`–`P3` fueron resueltos, modularizados en `app/` y evolucionados posteriormente con el rediseño `Maqueta_v2` (ver [`00_Plan_y_Decisiones.md`](../00_Plan_y_Decisiones.md)).  
+> **Alcance original:** Revisión de `app/app.py`, `app/requirements.txt`, `app/dataset/`, `Posibles Preguntas.md`, `presentacion/Maqueta.excalidraw` y alineación con `Rubrica_CMT8002.md`.  
 > **Volver al Plan:** [00_Plan_y_Decisiones.md](../00_Plan_y_Decisiones.md)
 
 ---

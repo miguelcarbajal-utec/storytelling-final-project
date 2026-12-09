@@ -22,9 +22,9 @@ Análisis exploratorio y narrativa visual con datos (**Data Storytelling**) sobr
 
 ## 🎯 Entregables del Proyecto
 
-1. **Presentación (`presentacion/`):** Contexto del dataset, listado de preguntas de negocio ([`Posibles Preguntas.md`](./Posibles%20Preguntas.md)) y maqueta de diseño ([`presentacion/Maqueta.excalidraw`](./presentacion/Maqueta.excalidraw)).
-2. **Dashboard Exploratorio (`app/` — Página 1):** Exploración interactiva por año, región, modalidad y canal para responder las preguntas de negocio (`P1`–`P6`), incluyendo comparativa mensual `2026* vs. 2025`, vista regional/distrital por volumen o tasa por `10,000` hab. y evaluación de `Estado_Emergencia`.
-3. **Dashboard Aclaratorio (`app/` — Página 2):** Narrativa enfocada en el hallazgo central (*explosión de Extorsión y Estafa vs. caída del Robo tradicional, brecha de resolución y focalización presupuestal en 3 regiones críticas*).
+1. **Presentación (`presentacion/`):** Contexto del dataset, listado de preguntas de negocio ([`Posibles Preguntas.md`](./Posibles%20Preguntas.md)), maqueta de diseño vigente ([`presentacion/Maqueta_v2.excalidraw`](./presentacion/Maqueta_v2.excalidraw)), guía de rúbrica y defensa ([`01_Guia_Rubrica_y_Defensa.md`](./presentacion/01_Guia_Rubrica_y_Defensa.md)) y guion para 5 expositores ([`02_Indicaciones_Diapositivas_y_Guion_5_Expositores.txt`](./presentacion/02_Indicaciones_Diapositivas_y_Guion_5_Expositores.txt)).
+2. **Dashboard Exploratorio (`app/` — Página 1):** Exploración interactiva por año, región, modalidad, canal y toggle transparente de `"Otros"` para responder las preguntas de negocio (`P1`–`P6`), incluyendo comparativa mensual `2026* vs. 2025`, vista regional/distrital por volumen o tasa por `10,000` hab. y evaluación dual de `Estado_Emergencia`.
+3. **Dashboard Aclaratorio (`app/` — Página 2):** Narrativa de Data Storytelling sin `"Otros"` enfocada en el hallazgo central (*explosión indexada de Extorsión y Estafa vs. caída del Robo, brecha de resolución e impacto por caso, paradoja del Estado de Emergencia y focalización presupuestal en 3 regiones críticas*).
 
 ---
 
@@ -90,17 +90,21 @@ storytelling-final-project/
 │   ├── 02_Brechas_Preguntas_Maqueta_Rubrica.md
 │   └── 03_Resumen_Dataset_y_Metricas_Base.md
 ├── app/                                   # Aplicación Streamlit + DuckDB
-│   ├── app.py                             # Punto de entrada y selector de páginas
+│   ├── .streamlit/config.toml             # Tema Verde Petróleo y configuración de layout
+│   ├── app.py                             # Punto de entrada y navegación multipágina
 │   ├── db.py                              # Conexión DuckDB (esquema estrella) y filtros SQL
-│   ├── ui.py                              # Estilos CSS, formateadores y componentes compartidos
+│   ├── ui.py                              # Estilos CSS (.st-key-card_*), formateadores y componentes
 │   ├── views/                             # Vistas del dashboard
 │   │   ├── __init__.py                    # Exportación de páginas
-│   │   ├── exploratory.py                 # Página 1 · Exploratorio (P1–P6)
-│   │   └── explanatory.py                 # Página 2 · Aclaratorio (Storytelling)
+│   │   ├── exploratory.py                 # Página 1 · Exploratorio (P1–P6 + toggle "Otros")
+│   │   └── explanatory.py                 # Página 2 · Aclaratorio (Storytelling v2)
 │   ├── requirements.txt                   # Dependencias (pandas, streamlit, plotly, duckdb)
 │   └── dataset/                           # Única ruta oficial de datos (6 CSV SIDPOL + README.md)
-├── presentacion/                          # Maqueta Excalidraw y futura presentación PPT
-│   └── Maqueta.excalidraw
+├── presentacion/                          # Maquetas Excalidraw, guía de defensa, guion y PPT
+│   ├── Maqueta.excalidraw                 # Maqueta inicial (v1)
+│   ├── Maqueta_v2.excalidraw              # Maqueta vigente alineada a P1–P6 y Storytelling
+│   ├── 01_Guia_Rubrica_y_Defensa.md       # Checklist de rúbrica, hallazgos base y Q&A
+│   └── 02_Indicaciones_Diapositivas_y_Guion_5_Expositores.txt  # Borrador guion 5 expositores
 └── imagenes/                              # Imágenes de referencia de las indicaciones
 ```
 
@@ -108,13 +112,12 @@ storytelling-final-project/
 
 ## 📌 Estado Actual
 
-Consulta el tablero detallado en [`hallazgos/00_Resumen_Hallazgos.md`](./hallazgos/00_Resumen_Hallazgos.md):
+Consulta la bitácora completa en [`00_Plan_y_Decisiones.md`](./00_Plan_y_Decisiones.md) y la auditoría cerrada en [`hallazgos/00_Resumen_Hallazgos.md`](./hallazgos/00_Resumen_Hallazgos.md):
 
-1. **P0 — Bugs críticos:** Corregidos (`modal_fig` con `% Casos Resueltos`, KPIs dinámicos y tooltips).
-2. **P1 — Brechas `P1`–`P6`:** Implementadas comparativa `2026* vs. 2025` (`P2`), tasa por `10,000` hab. + detalle distrital (`P4`) y comparativa `Estado_Emergencia` (`P6`).
-3. **P2 — DuckDB + Página 2:** Migración completa a **DuckDB** e implementación del **Dashboard Aclaratorio**.
-4. **P3 — Higiene y modularización:** Eliminado `app/main.py`, consolidada la ruta única de datos en `app/dataset/`, y dividida la aplicación en `app/app.py`, `app/db.py`, `app/ui.py` y `app/views/`.
-5. **Pendiente:** Armar la presentación final en `presentacion/` para la sustentación.
+1. **P0–P3 (PR #1):** Bugs críticos corregidos, brechas `P1`–`P6` implementadas, migración a **DuckDB**, Dashboard Aclaratorio inicial y modularización en `app/`.
+2. **Estética y arquitectura Streamlit (PR #2):** Paleta **Verde Petróleo** (`app/.streamlit/config.toml`), navegación con `st.navigation` y componentes modernos con `st.html`.
+3. **Rediseño v2 y preparación de defensa (`feat/dashboard-v2`):** Maqueta v2 ([`Maqueta_v2.excalidraw`](./presentacion/Maqueta_v2.excalidraw)), exclusión por defecto de `"Otros"` (toggle en Pág. 1, filtrada en Pág. 2), tarjetas blancas con `.st-key-card_*`, guía de rúbrica/Q&A y borrador de guion para 5 expositores.
+4. **Pendiente:** Mergear `feat/dashboard-v2` a `main`, completar las cifras finales en [`02_Indicaciones_Diapositivas_y_Guion_5_Expositores.txt`](./presentacion/02_Indicaciones_Diapositivas_y_Guion_5_Expositores.txt), armar el deck final (`.pptx`/Slides) en `presentacion/` con capturas y ensayar la sustentación.
 
 ---
 

@@ -1,7 +1,7 @@
 # Guía de Cumplimiento de Rúbrica, Hallazgos y Defensa (Q&A)
 
-> **Estado del documento:** Línea base verificada sobre `app/dataset/` (`378,187` registros de hechos, `7,614,774` denuncias acumuladas entre `2018` y `2026*`; `4,812,763` denuncias tipificadas sin `"Otros"`).  
-> **Nota importante:** Este documento sirve como guía viva para alinear la maqueta ([`Maqueta_v2.excalidraw`](./Maqueta_v2.excalidraw)), la aplicación en Streamlit y la sustentación oral del equipo (5 expositores). Una vez implementados los cambios de `Maqueta_v2` en `app/`, se validarán las cifras finales y capturas antes de cerrar el guion definitivo.
+> **Estado del documento:** Actualizado al 9 de diciembre de 2026. Línea base verificada sobre `app/dataset/` (`378,187` registros de hechos, `7,614,774` denuncias acumuladas entre `2018` y `2026*`; `4,812,763` denuncias tipificadas sin `"Otros"`).  
+> **Nota importante:** `Maqueta_v2.excalidraw` ya fue implementada y verificada en `app/` (`feat/dashboard-v2`). Este documento funciona como guía de defensa y Q&A para la sustentación del equipo (5 expositores); el siguiente paso es trasladar las cifras definitivas y capturas al guion ([`02_Indicaciones_Diapositivas_y_Guion_5_Expositores.txt`](./02_Indicaciones_Diapositivas_y_Guion_5_Expositores.txt)) y construir el deck final.
 
 ---
 
@@ -92,7 +92,7 @@ El docente espera respuestas concretas (no frases genéricas) a estas 3 pregunta
 
 ## 4. Banco de Hallazgos Preliminares del Dataset (`app/dataset/`)
 
-> **Nota:** Cifras medidas directamente sobre el estado actual de `app/dataset/`. Deben actualizarse o confirmarse si el equipo realiza ajustes adicionales al implementar `Maqueta_v2`.
+> **Nota:** Cifras medidas directamente sobre `app/dataset/` y reflejadas en la implementación vigente de `Maqueta_v2` en `app/`.
 
 ### 4.1 Universo completo vs. Delitos tipificados (sin `"Otros"`)
 | Universo | Denuncias | % Total | Tasa Resolución | Pérdida Económica | Tiempo Prom. Respuesta |

@@ -103,11 +103,18 @@ def get_filter_options():
     }
 
 
-def build_where_clause(year_choice, region_choice, modality_choice, channel_choice, include_year=True):
+def build_where_clause(
+    year_choice,
+    region_choice,
+    modality_choice,
+    channel_choice,
+    include_year=True,
+    include_otros=False,
+):
     """Build a parameterized SQL WHERE clause and parameter list."""
     clauses = []
     params = []
-    if include_year and year_choice != "2018–2026":
+    if include_year and year_choice != "2018-2026":
         clauses.append("Anio = ?")
         params.append(int(year_choice))
     if region_choice != "Todas":
@@ -116,6 +123,8 @@ def build_where_clause(year_choice, region_choice, modality_choice, channel_choi
     if modality_choice != "Todas":
         clauses.append("Modalidad = ?")
         params.append(modality_choice)
+    if not include_otros and modality_choice != "Otros":
+        clauses.append("Modalidad != 'Otros'")
     if channel_choice != "Todos":
         clauses.append("Canal_Denuncia = ?")
         params.append(channel_choice)

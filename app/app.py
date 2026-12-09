@@ -1,7 +1,6 @@
 import streamlit as st
 
 st.set_page_config(
-    page_title="Observatorio SIDPOL",
     page_icon=":material/shield:",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -15,14 +14,14 @@ inject_styles()
 pages = [
     st.Page(
         render_exploratory_page,
-        title="Exploratorio",
+        title="Exploratorio · SIDPOL",
         icon=":material/monitoring:",
         url_path="exploratorio",
         default=True,
     ),
     st.Page(
         render_explanatory_page,
-        title="Aclaratorio",
+        title="Aclaratorio · SIDPOL",
         icon=":material/campaign:",
         url_path="aclaratorio",
     ),

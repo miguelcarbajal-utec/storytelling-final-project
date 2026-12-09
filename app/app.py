@@ -7,18 +7,17 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-from ui import inject_styles  # noqa: E402
+from ui import PALETTE, inject_styles  # noqa: E402
 from views import render_explanatory_page, render_exploratory_page  # noqa: E402
 
 inject_styles()
 
 nav_left, nav_right = st.columns([70, 30])
 with nav_left:
-    st.markdown(
-        '<div style="color:#52647a;font-size:11px;padding-top:6px;font-weight:600">'
+    st.html(
+        f'<div style="color:{PALETTE["text_secondary"]};font-size:11px;padding-top:6px;font-weight:600">'
         "Observatorio SIDPOL · Análisis de Denuncias Policiales (2018–2026*)"
-        "</div>",
-        unsafe_allow_html=True,
+        "</div>"
     )
 with nav_right:
     active_page = st.segmented_control(

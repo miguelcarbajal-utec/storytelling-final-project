@@ -5,6 +5,7 @@ import streamlit as st
 
 from db import build_where_clause, get_db, get_filter_options
 from ui import (
+    PALETTE,
     PLOTLY_CONFIG,
     format_bar_vol,
     format_compact,
@@ -17,7 +18,7 @@ from ui import (
 
 def _render_header_and_filters(opts):
     """Render the dark header bar and overlaid selectbox filters."""
-    st.markdown(
+    st.html(
         """
         <div class="topbar">
           <div>
@@ -27,13 +28,12 @@ def _render_header_and_filters(opts):
           <div></div><div></div><div></div>
           <div></div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
-    filter_col1, filter_col2, filter_col3, filter_col4, filter_col5 = st.columns([58, 10.5, 10.5, 10.5, 10.5])
+    filter_col1, filter_col2, filter_col3, filter_col4, filter_col5 = st.columns([52, 12, 12, 12, 12])
     with filter_col1:
-        st.markdown("<div style='height:1px'></div>", unsafe_allow_html=True)
+        st.html("<div style='height:1px'></div>")
     with filter_col2:
         year_choice = st.selectbox("Año", ["2018–2026"] + opts["years"])
     with filter_col3:
@@ -43,9 +43,8 @@ def _render_header_and_filters(opts):
     with filter_col5:
         channel_choice = st.selectbox("Canal", ["Todos"] + opts["channels"])
 
-    st.markdown(
-        "<style>div[data-testid='stHorizontalBlock']:has([data-testid='stSelectbox']){margin-top:-61px;height:61px;align-items:end}</style>",
-        unsafe_allow_html=True,
+    st.html(
+        "<style>div[data-testid='stHorizontalBlock']:has([data-testid='stSelectbox']){margin-top:-63px;min-height:63px;align-items:end}</style>"
     )
     return year_choice, region_choice, modality_choice, channel_choice
 
@@ -171,7 +170,9 @@ def _build_annual_chart(annual):
         df["rate"] = (df["digital_den"] / df["Cantidad_Denuncias"].replace(0, pd.NA) * 100).fillna(0.0)
         df["presencial_rate"] = (100.0 - df["rate"]).where(df["Cantidad_Denuncias"] > 0, 0.0)
         df["color"] = df["Anio"].apply(
-            lambda y: "#173b7a" if y == 2023 else ("#677fa8" if y == 2024 else "#ccd3ee")
+            lambda y: PALETTE["primary_dark"]
+            if y == 2023
+            else (PALETTE["primary_muted"] if y == 2024 else PALETTE["neutral_bar"])
         )
     else:
         df["rate"] = pd.Series(dtype="float")
@@ -186,7 +187,7 @@ def _build_annual_chart(annual):
             marker=dict(color=df["color"]),
             text=[f"{v/1000:.0f}k" for v in df["Cantidad_Denuncias"]],
             textposition="outside",
-            textfont=dict(size=8, color="#52647a"),
+            textfont=dict(size=8, color=PALETTE["text_secondary"]),
             hovertemplate="%{x}: %{y:,.0f} mil denuncias<extra></extra>",
             width=0.58,
         )
@@ -196,8 +197,8 @@ def _build_annual_chart(annual):
             x=df["Anio"].astype(str),
             y=df["rate"],
             mode="lines+markers",
-            line=dict(color="#087ed1", width=2),
-            marker=dict(size=6, color="#087ed1"),
+            line=dict(color=PALETTE["primary"], width=2.2),
+            marker=dict(size=6, color=PALETTE["primary"]),
             customdata=df["presencial_rate"],
             yaxis="y2",
             hovertemplate="%{x}: %{y:.1f}% digital · %{customdata:.1f}% presencial<extra></extra>",
@@ -215,7 +216,7 @@ def _build_annual_chart(annual):
         yaxis=dict(range=[0, max(1, y1_max) * 1.22], showticklabels=False, showgrid=False),
         yaxis2=dict(range=[0, max(30, y2_max * 1.25)], overlaying="y", side="right", showticklabels=False, showgrid=False),
     )
-    fig.update_xaxes(tickfont=dict(size=9, color="#657790"), showgrid=False, zeroline=False)
+    fig.update_xaxes(tickfont=dict(size=9, color=PALETTE["text_muted"]), showgrid=False, zeroline=False)
     return fig
 
 
@@ -236,14 +237,14 @@ def _build_modality_chart(mod):
                 orientation="h",
                 marker=dict(
                     color=(
-                        "#ef3b43"
+                        PALETTE["alert"]
                         if "Extorsión" in row["Modalidad"]
-                        else ("#d9e1f4" if row["Modalidad"] in ["Estafa", "Secuestro"] else "#4c75ad")
+                        else (PALETTE["neutral_bar"] if row["Modalidad"] in ["Estafa", "Secuestro"] else PALETTE["primary_muted"])
                     )
                 ),
                 text=f"{format_bar_vol(row['Cantidad_Denuncias'])} ({row['resolution_rate']:.1f}%)",
                 textposition="outside",
-                textfont=dict(size=8, color="#52647a"),
+                textfont=dict(size=8, color=PALETTE["text_secondary"]),
                 customdata=[[row["Cantidad_Denuncias"], row["Casos_Resueltos"], row["resolution_rate"]]],
                 hovertemplate="%{y}: %{customdata[0]:,.0f} denuncias · %{customdata[1]:,.0f} resueltos (%{customdata[2]:.1f}%)<extra></extra>",
                 showlegend=False,
@@ -260,7 +261,7 @@ def _build_modality_chart(mod):
         xaxis=dict(range=[0, max(0.001, mod_max_x) * 1.28]),
     )
     fig.update_xaxes(showticklabels=False, showgrid=False, zeroline=False)
-    fig.update_yaxes(tickfont=dict(size=9, color="#52647a"), showgrid=False, zeroline=False)
+    fig.update_yaxes(tickfont=dict(size=9, color=PALETTE["text_secondary"]), showgrid=False, zeroline=False)
     return fig
 
 
@@ -370,10 +371,12 @@ def _render_geo_card(cur, where_sql, params, region_choice):
                     y=geo_top["Label"],
                     x=x_vals,
                     orientation="h",
-                    marker=dict(color=["#173b7a" if i == top_idx else "#607ba3" for i in geo_top.index]),
+                    marker=dict(
+                        color=[PALETTE["primary_dark"] if i == top_idx else PALETTE["primary_muted"] for i in geo_top.index]
+                    ),
                     text=text_vals,
                     textposition="outside",
-                    textfont=dict(size=8, color="#52647a"),
+                    textfont=dict(size=8, color=PALETTE["text_secondary"]),
                     customdata=list(
                         zip(geo_top["Cantidad_Denuncias"], geo_top["Poblacion_Estimada"], geo_top["tasa_10k"])
                     ),
@@ -394,7 +397,7 @@ def _render_geo_card(cur, where_sql, params, region_choice):
             xaxis=dict(range=[0, max(0.001, geo_max_x) * 1.24]),
         )
         geo_fig.update_xaxes(showticklabels=False, showgrid=False, zeroline=False)
-        geo_fig.update_yaxes(tickfont=dict(size=8.5, color="#52647a"), showgrid=False, zeroline=False)
+        geo_fig.update_yaxes(tickfont=dict(size=8.5, color=PALETTE["text_secondary"]), showgrid=False, zeroline=False)
 
         title_metric = "Volumen Acumulado" if geo_metric == "Volumen" else "Riesgo Relativo (x 10,000 hab.)"
         sub_metric = (
@@ -403,10 +406,9 @@ def _render_geo_card(cur, where_sql, params, region_choice):
             else "Denuncias por cada 10,000 habitantes (Población Estimada)"
         )
         with c3_title_col:
-            st.markdown(
+            st.html(
                 f'<div class="chart-title">{title_level} por {title_metric}</div>'
-                f'<div class="chart-subtitle">{sub_metric}</div>',
-                unsafe_allow_html=True,
+                f'<div class="chart-subtitle">{sub_metric}</div>'
             )
         st.plotly_chart(geo_fig, width="stretch", config=PLOTLY_CONFIG)
 
@@ -441,19 +443,19 @@ def _build_heatmap_chart(cur, where_sql, params):
             z=row_share.values,
             x=["Madrugada\n(00–06h)", "Mañana\n(06–12h)", "Tarde\n(12–18h)", "Noche\n(18–24h)"],
             y=[short_modality(m) for m in heat_pivot.index],
-            colorscale=[[0, "#bcd5ed"], [0.25, "#96bee4"], [0.50, "#6ba6d7"], [0.75, "#3f89c7"], [1, "#0c63ad"]],
+            colorscale=PALETTE["heatmap_scale"],
             zmin=0,
             zmax=50,
             text=[[f"{v:.0f}%" for v in row] for row in row_share.values],
             texttemplate="%{text}",
-            textfont=dict(size=9, color="#18375d"),
+            textfont=dict(size=9, color=PALETTE["text_primary"]),
             hovertemplate="%{y} · %{x}: %{z:.1f}%<extra></extra>",
             showscale=False,
         )
     )
     heat_fig.update_layout(height=190, margin=dict(l=90, r=10, t=6, b=25), paper_bgcolor="rgba(0,0,0,0)")
-    heat_fig.update_xaxes(side="bottom", tickfont=dict(size=8, color="#657790"), showgrid=False)
-    heat_fig.update_yaxes(tickfont=dict(size=8.5, color="#52647a"), showgrid=False, autorange="reversed")
+    heat_fig.update_xaxes(side="bottom", tickfont=dict(size=8, color=PALETTE["text_muted"]), showgrid=False)
+    heat_fig.update_yaxes(tickfont=dict(size=8.5, color=PALETTE["text_secondary"]), showgrid=False, autorange="reversed")
     return heat_fig
 
 
@@ -508,8 +510,8 @@ def _build_monthly_p2_chart(cur, year_choice, region_choice, modality_choice, ch
             y=p2_2025 / 1000,
             name="2025",
             mode="lines+markers",
-            line=dict(color="#8ea2c4", width=2, dash="dot"),
-            marker=dict(size=5, color="#8ea2c4"),
+            line=dict(color=PALETTE["neutral_bar_mid"], width=2, dash="dot"),
+            marker=dict(size=5, color=PALETTE["neutral_bar_mid"]),
             customdata=p2_2025,
             hovertemplate="2025 %{x}: %{customdata:,.0f} denuncias<extra></extra>",
         )
@@ -520,8 +522,8 @@ def _build_monthly_p2_chart(cur, year_choice, region_choice, modality_choice, ch
             y=p2_2026 / 1000,
             name="2026*",
             mode="lines+markers",
-            line=dict(color="#087ed1", width=2.5),
-            marker=dict(size=6, color="#087ed1"),
+            line=dict(color=PALETTE["primary"], width=2.5),
+            marker=dict(size=6, color=PALETTE["primary"]),
             customdata=list(zip(p2_2026, p2_var)),
             hovertemplate="2026* %{x}: %{customdata[0]:,.0f} denuncias (%{customdata[1]:+.1f}% vs 2025)<extra></extra>",
         )
@@ -535,16 +537,23 @@ def _build_monthly_p2_chart(cur, year_choice, region_choice, modality_choice, ch
         margin=dict(l=34, r=14, t=12, b=24),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="right", x=1, font=dict(size=9, color="#52647a")),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.01,
+            xanchor="right",
+            x=1,
+            font=dict(size=9, color=PALETTE["text_secondary"]),
+        ),
         yaxis=dict(
             range=[0, max(1, p2_max_y) * 1.18],
-            tickfont=dict(size=8.5, color="#657790"),
+            tickfont=dict(size=8.5, color=PALETTE["text_muted"]),
             ticksuffix="k",
             showgrid=True,
-            gridcolor="#edf2f7",
+            gridcolor=PALETTE["grid"],
             zeroline=False,
         ),
-        xaxis=dict(tickfont=dict(size=9, color="#657790"), showgrid=False, zeroline=False),
+        xaxis=dict(tickfont=dict(size=9, color=PALETTE["text_muted"]), showgrid=False, zeroline=False),
     )
     return fig, p2_subtitle
 
@@ -602,10 +611,10 @@ def _build_emergency_p6_chart(cur, where_sql, params):
         go.Bar(
             x=p6_labels,
             y=p6_times,
-            marker=dict(color=["#9fb1cf", "#087ed1"]),
+            marker=dict(color=[PALETTE["neutral_bar_mid"], PALETTE["info"]]),
             text=[f"{v:.1f} min" if d > 0 else "—" for v, d in zip(p6_times, p6_dens)],
             textposition="outside",
-            textfont=dict(size=9, color="#263a54"),
+            textfont=dict(size=9, color=PALETTE["text_primary"]),
             customdata=p6_dens,
             hovertemplate="%{x}: %{y:.1f} min (%{customdata:,.0f} denuncias)<extra></extra>",
             showlegend=False,
@@ -618,10 +627,10 @@ def _build_emergency_p6_chart(cur, where_sql, params):
         go.Bar(
             x=p6_labels,
             y=p6_rates,
-            marker=dict(color=["#9fb1cf", "#ef3b43"]),
+            marker=dict(color=[PALETTE["neutral_bar_mid"], PALETTE["alert"]]),
             text=[f"{v:.1f}%" if d > 0 else "—" for v, d in zip(p6_rates, p6_dens)],
             textposition="outside",
-            textfont=dict(size=9, color="#263a54"),
+            textfont=dict(size=9, color=PALETTE["text_primary"]),
             customdata=p6_dens,
             hovertemplate="%{x}: %{y:.1f}% resuelto (%{customdata:,.0f} denuncias)<extra></extra>",
             showlegend=False,
@@ -636,8 +645,8 @@ def _build_emergency_p6_chart(cur, where_sql, params):
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
     )
-    fig.update_annotations(font=dict(size=9.5, color="#52647a"))
-    fig.update_xaxes(tickfont=dict(size=8.5, color="#52647a"), showgrid=False, zeroline=False)
+    fig.update_annotations(font=dict(size=9.5, color=PALETTE["text_secondary"]))
+    fig.update_xaxes(tickfont=dict(size=8.5, color=PALETTE["text_secondary"]), showgrid=False, zeroline=False)
     fig.update_yaxes(
         range=[0, max(10, max(p6_times) * 1.28)], showticklabels=False, showgrid=False, zeroline=False, row=1, col=1
     )
@@ -663,22 +672,20 @@ def render_exploratory_page():
     p2_fig, p2_subtitle = _build_monthly_p2_chart(cur, year_choice, region_choice, modality_choice, channel_choice)
     emerg_fig, p6_subtitle = _build_emergency_p6_chart(cur, where_sql, params)
 
-    st.markdown('<div style="height:1px"></div>', unsafe_allow_html=True)
+    st.html('<div style="height:1px"></div>')
     chart1, chart2 = st.columns([58, 42])
     with chart1:
         with st.container(border=True):
-            st.markdown(
+            st.html(
                 '<div class="chart-title">Evolución Anual de Denuncias y Adopción del Canal Digital (2018–2026*)</div>'
-                f'<div class="chart-subtitle">Barras: Miles de denuncias | Línea celeste: {digital_share:.1f}% Digital vs. {presencial_share:.1f}% Presencial</div>',
-                unsafe_allow_html=True,
+                f'<div class="chart-subtitle">Barras: Miles de denuncias | Línea verde petróleo: {digital_share:.1f}% Digital vs. {presencial_share:.1f}% Presencial</div>'
             )
             st.plotly_chart(annual_fig, width="stretch", config=PLOTLY_CONFIG)
     with chart2:
         with st.container(border=True):
-            st.markdown(
+            st.html(
                 '<div class="chart-title">Volumen y Tasa de Resolución por Modalidad</div>'
-                '<div class="chart-subtitle">Acumulado 2018–2026 | Etiqueta derecha: % Casos Resueltos</div>',
-                unsafe_allow_html=True,
+                '<div class="chart-subtitle">Acumulado 2018–2026 | Etiqueta derecha: % Casos Resueltos</div>'
             )
             st.plotly_chart(modal_fig, width="stretch", config=PLOTLY_CONFIG)
 
@@ -687,28 +694,25 @@ def render_exploratory_page():
         _render_geo_card(cur, where_sql, params, region_choice)
     with chart4:
         with st.container(border=True):
-            st.markdown(
+            st.html(
                 '<div class="chart-title">Patrón Horario por Modalidad Delictiva (% de denuncias)</div>'
-                '<div class="chart-subtitle">Base para asignación de turnos de patrullaje localizado</div>',
-                unsafe_allow_html=True,
+                '<div class="chart-subtitle">Base para asignación de turnos de patrullaje localizado</div>'
             )
             st.plotly_chart(heat_fig, width="stretch", config=PLOTLY_CONFIG)
 
     chart5, chart6 = st.columns([58, 42])
     with chart5:
         with st.container(border=True):
-            st.markdown(
+            st.html(
                 '<div class="chart-title">Estacionalidad Mensual: 2026* vs. 2025 (Periodo Comparable Ene–Oct)</div>'
-                f'<div class="chart-subtitle">{p2_subtitle}</div>',
-                unsafe_allow_html=True,
+                f'<div class="chart-subtitle">{p2_subtitle}</div>'
             )
             st.plotly_chart(p2_fig, width="stretch", config=PLOTLY_CONFIG)
     with chart6:
         with st.container(border=True):
-            st.markdown(
+            st.html(
                 '<div class="chart-title">Evaluación Estado de Emergencia: Respuesta vs. Resolución</div>'
-                f'<div class="chart-subtitle">{p6_subtitle}</div>',
-                unsafe_allow_html=True,
+                f'<div class="chart-subtitle">{p6_subtitle}</div>'
             )
             st.plotly_chart(emerg_fig, width="stretch", config=PLOTLY_CONFIG)
 

@@ -2,7 +2,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from db import get_db
-from ui import PLOTLY_CONFIG, format_pen, render_footer, short_modality, short_region
+from ui import PALETTE, PLOTLY_CONFIG, format_pen, render_footer, short_modality, short_region
 
 
 def _fetch_story_data(cur):
@@ -78,16 +78,16 @@ def _fetch_story_data(cur):
 def _build_indexed_chart(idx_df):
     """Build Story Chart 1: Indexed crime growth (Base 2018 = 100, comparable Ene–Oct)."""
     story_styles = {
-        "Extorsión": {"color": "#df0606", "width": 3.0},
-        "Estafa": {"color": "#e66c1c", "width": 2.6},
-        "Hurto": {"color": "#8b9cb3", "width": 1.6},
-        "Violencia contra la mujer e integrantes": {"color": "#adb9ca", "width": 1.6},
-        "Robo": {"color": "#6e8099", "width": 1.8},
+        "Extorsión": {"color": PALETTE["alert"], "width": 3.0},
+        "Estafa": {"color": PALETTE["secondary_alert"], "width": 2.6},
+        "Hurto": {"color": PALETTE["neutral_bar_mid"], "width": 1.6},
+        "Violencia contra la mujer e integrantes": {"color": PALETTE["neutral_bar"], "width": 1.6},
+        "Robo": {"color": PALETTE["neutral_bar_dark"], "width": 1.8},
     }
     story_order = ["Robo", "Violencia contra la mujer e integrantes", "Hurto", "Estafa", "Extorsión"]
 
     fig = go.Figure()
-    fig.add_hline(y=100, line_dash="dash", line_color="#94a3b8", line_width=1.2)
+    fig.add_hline(y=100, line_dash="dash", line_color=PALETTE["neutral_bar_mid"], line_width=1.2)
     fig.add_annotation(
         x=2018.05,
         y=100,
@@ -95,7 +95,7 @@ def _build_indexed_chart(idx_df):
         showarrow=False,
         yshift=-12,
         xanchor="left",
-        font=dict(size=9, color="#64748b"),
+        font=dict(size=9, color=PALETTE["text_muted"]),
     )
 
     for mod_name in story_order:
@@ -144,10 +144,10 @@ def _build_indexed_chart(idx_df):
             showarrow=True,
             arrowhead=2,
             arrowsize=0.8,
-            arrowcolor="#df0606",
+            arrowcolor=PALETTE["alert"],
             ax=-40,
             ay=-22,
-            font=dict(size=9.5, color="#df0606"),
+            font=dict(size=9.5, color=PALETTE["alert"]),
         )
 
     max_idx = float(idx_df["idx_2018"].max()) if not idx_df.empty else 1000.0
@@ -160,13 +160,13 @@ def _build_indexed_chart(idx_df):
             tickmode="linear",
             dtick=1,
             range=[2017.85, 2027.35],
-            tickfont=dict(size=9.5, color="#52647a"),
+            tickfont=dict(size=9.5, color=PALETTE["text_secondary"]),
             showgrid=False,
             zeroline=False,
         ),
         yaxis=dict(
             range=[0, max_idx * 1.12],
-            tickfont=dict(size=8.5, color="#7c8ba0"),
+            tickfont=dict(size=8.5, color=PALETTE["text_muted"]),
             showgrid=False,
             zeroline=False,
         ),
@@ -178,7 +178,7 @@ def _build_resolution_gap_chart(gap_df, nat_res_rate):
     """Build Story Chart 2: Resolution gap vs national average and economic loss."""
     gap_plot = gap_df[gap_df["Modalidad"] != "Secuestro"].copy().sort_values("res_rate", ascending=True)
     fig = go.Figure()
-    fig.add_vline(x=nat_res_rate, line_dash="dash", line_color="#64748b", line_width=1.2)
+    fig.add_vline(x=nat_res_rate, line_dash="dash", line_color=PALETTE["text_muted"], line_width=1.2)
     fig.add_annotation(
         x=nat_res_rate,
         y=len(gap_plot) - 0.35,
@@ -186,7 +186,7 @@ def _build_resolution_gap_chart(gap_df, nat_res_rate):
         showarrow=False,
         xanchor="left",
         xshift=6,
-        font=dict(size=9, color="#475569"),
+        font=dict(size=9, color=PALETTE["text_secondary"]),
     )
 
     bar_colors = []
@@ -194,13 +194,13 @@ def _build_resolution_gap_chart(gap_df, nat_res_rate):
     for _, r in gap_plot.iterrows():
         m = r["Modalidad"]
         if m == "Extorsión":
-            bar_colors.append("#df0606")
+            bar_colors.append(PALETTE["alert"])
             bar_texts.append(f"{r['res_rate']:.1f}% ({format_pen(r['loss'])})")
         elif m == "Estafa":
-            bar_colors.append("#e66c1c")
+            bar_colors.append(PALETTE["secondary_alert"])
             bar_texts.append(f"{r['res_rate']:.1f}% ({format_pen(r['loss'])})")
         else:
-            bar_colors.append("#cbd5e1")
+            bar_colors.append(PALETTE["neutral_bar"])
             bar_texts.append(f"{r['res_rate']:.1f}%")
 
     fig.add_trace(
@@ -211,7 +211,7 @@ def _build_resolution_gap_chart(gap_df, nat_res_rate):
             marker=dict(color=bar_colors),
             text=bar_texts,
             textposition="outside",
-            textfont=dict(size=9.5, color="#263a54"),
+            textfont=dict(size=9.5, color=PALETTE["text_primary"]),
             customdata=list(zip(gap_plot["den"], gap_plot["res"], gap_plot["loss"])),
             hovertemplate="%{y}: %{x:.1f}% resuelto (%{customdata[1]:,.0f} / %{customdata[0]:,.0f}) · Pérdida: S/ %{customdata[2]:,.0f}<extra></extra>",
             width=0.52,
@@ -224,7 +224,7 @@ def _build_resolution_gap_chart(gap_df, nat_res_rate):
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         xaxis=dict(range=[0, max_rate * 1.38], showticklabels=False, showgrid=False, zeroline=False),
-        yaxis=dict(tickfont=dict(size=9.5, color="#334155"), showgrid=False, zeroline=False),
+        yaxis=dict(tickfont=dict(size=9.5, color=PALETTE["text_secondary"]), showgrid=False, zeroline=False),
     )
     return fig
 
@@ -243,7 +243,7 @@ def render_explanatory_page():
     """Render Page 2: Explanatory Storytelling Dashboard based on Maqueta.excalidraw."""
     cur = get_db().cursor()
 
-    st.markdown(
+    st.html(
         """
         <div class="topbar-story">
           <div>
@@ -253,8 +253,7 @@ def render_explanatory_page():
           </div>
           <div class="story-badge">STORYTELLING · 2018–2026</div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
     idx_df, gap_df, nat_res_rate, focos_df = _fetch_story_data(cur)
@@ -268,38 +267,34 @@ def render_explanatory_page():
     col_left, col_right = st.columns([58, 42])
     with col_left:
         with st.container(border=True):
-            st.markdown(
+            st.html(
                 '<div class="chart-title" style="font-size:14px">1. El delito mutó: el robo cayó a la mitad, pero extorsión y estafa explotaron</div>'
-                '<div class="chart-subtitle">Evolución indexada de denuncias (Base 2018 = 100 | Ene–Oct comparable)</div>',
-                unsafe_allow_html=True,
+                '<div class="chart-subtitle">Evolución indexada de denuncias (Base 2018 = 100 | Ene–Oct comparable)</div>'
             )
             st.plotly_chart(idx_fig, width="stretch", config=PLOTLY_CONFIG)
-            st.markdown(
-                f'<div class="story-note">Fuente: SIDPOL 2018–2026 | Pérdida conjunta Extorsión + Estafa: <b>{format_pen(joint_loss_pen).replace(" M", " millones")}</b>.</div>',
-                unsafe_allow_html=True,
+            st.html(
+                f'<div class="story-note">Fuente: SIDPOL 2018–2026 | Pérdida conjunta Extorsión + Estafa: <b>{format_pen(joint_loss_pen).replace(" M", " millones")}</b>.</div>'
             )
 
     with col_right:
         with st.container(border=True):
-            st.markdown(
+            st.html(
                 '<div class="chart-title" style="font-size:14px">2. La brecha: menor resolución y mayor daño económico</div>'
-                '<div class="chart-subtitle">Tasa de resolución promedio (2018–2026) y pérdida acumulada</div>',
-                unsafe_allow_html=True,
+                '<div class="chart-subtitle">Tasa de resolución promedio (2018–2026) y pérdida acumulada</div>'
             )
             st.plotly_chart(gap_fig, width="stretch", config=PLOTLY_CONFIG)
 
-        st.markdown(
+        st.html(
             f"""
             <div class="action-box">
               <div class="action-kicker">ACCIÓN RECOMENDADA (FOCALIZACIÓN)</div>
               <div class="action-body">
                 Redirigir presupuesto hacia unidades de inteligencia financiera y rastreo digital en los 3 focos críticos de crecimiento en Extorsión (2018–2026*):
                 {focos_text}.<br>
-                <span style="color:#64748b;font-size:11px">Impacto conjunto en juego: {format_pen(joint_loss_pen)} en pérdidas acumuladas y las tasas de resolución más bajas del país.</span>
+                <span style="color:{PALETTE["text_muted"]};font-size:11px">Impacto conjunto en juego: {format_pen(joint_loss_pen)} en pérdidas acumuladas y las tasas de resolución más bajas del país.</span>
               </div>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
 
     render_footer("PÁGINA 2 · ACLARATORIO")

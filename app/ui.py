@@ -4,6 +4,19 @@ import streamlit as st
 
 PLOTLY_CONFIG = {"displayModeBar": False}
 
+CARD_KEYS = (
+    "card_filters",
+    "card_p1",
+    "card_p2",
+    "card_p3",
+    "card_p4",
+    "card_p5",
+    "card_p6",
+    "card_story_1",
+    "card_story_2",
+    "card_story_3",
+)
+
 PALETTE = {
     "primary": "#0F766E",
     "primary_dark": "#115E59",
@@ -56,6 +69,11 @@ def format_pen(value):
     return f"S/ {value:,.0f}"
 
 
+def format_pen_case(value):
+    """Format per-case monetary loss cleanly (e.g. S/ 4,573/caso)."""
+    return f"S/ {value:,.0f}/caso"
+
+
 def format_bar_vol(value):
     """Format bar labels cleanly with M or k suffix."""
     if abs(value) >= 1_000_000:
@@ -81,11 +99,12 @@ def short_region(name):
 
 
 def inject_styles():
-    """Inject minimal CSS scoped to custom HTML components and bordered cards."""
+    """Inject minimal CSS scoped to custom HTML components and keyed cards."""
+    card_selectors = ",\n        ".join(f".st-key-{key}" for key in CARD_KEYS)
     st.html(
         f"""
         <style>
-        [data-testid="stVerticalBlockBorderWrapper"] {{
+        {card_selectors} {{
           background: {PALETTE["surface"]};
           box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
         }}
@@ -141,6 +160,7 @@ def inject_styles():
           gap: 6px;
         }}
         .kpi.red {{ border-left-color: {PALETTE["alert"]}; }}
+        .kpi.amber {{ border-left-color: {PALETTE["secondary_alert"]}; }}
         .kpi.cyan {{ border-left-color: {PALETTE["primary_dark"]}; }}
         .kpi.blue {{ border-left-color: {PALETTE["info"]}; }}
         .kpi-label {{
@@ -158,30 +178,31 @@ def inject_styles():
           line-height: 1.05;
         }}
         .kpi-value.red {{ color: {PALETTE["alert"]}; }}
+        .kpi-value.amber {{ color: {PALETTE["secondary_alert"]}; }}
         .kpi-value.blue {{ color: {PALETTE["info"]}; }}
         .kpi-sub {{
           color: {PALETTE["text_secondary"]};
           font-size: 10.5px;
         }}
         .action-box {{
-          background: {PALETTE["alert_bg"]};
-          border: 1px solid {PALETTE["alert_border"]};
-          border-left: 5px solid {PALETTE["alert"]};
-          border-radius: 8px;
-          padding: 14px 16px;
+          background: {PALETTE["primary_deep"]};
+          border: 1px solid {PALETTE["primary"]};
+          border-left: 5px solid {PALETTE["primary_soft"]};
+          border-radius: 10px;
+          padding: 16px 18px;
           margin-top: 4px;
         }}
         .action-kicker {{
-          color: #9F1239;
-          font-size: 10px;
+          color: {PALETTE["primary_soft"]};
+          font-size: 10.5px;
           font-weight: 700;
-          letter-spacing: 0.8px;
+          letter-spacing: 0.9px;
           margin-bottom: 6px;
         }}
         .action-body {{
-          color: {PALETTE["text_primary"]};
-          font-size: 12.5px;
-          line-height: 1.45;
+          color: #FFFFFF;
+          font-size: 13px;
+          line-height: 1.48;
         }}
         </style>
         """
@@ -221,6 +242,6 @@ def render_footer(page_label):
     """Render the bottom attribution bar using native Streamlit primitives."""
     st.divider()
     st.caption(
-        "Fuente: Sistema de Denuncias Policiales (SIDPOL) 2018–2026 "
-        f"(DuckDB · Modelo Estrella: 378,187 registros) | *2026: Enero–Octubre · **{page_label}**"
+        "Fuente: Sistema de Denuncias Policiales (SIDPOL) 2018-2026 "
+        f"(DuckDB · Modelo Estrella: 378,187 registros) | *2026: Enero-Octubre · **{page_label}**"
     )

@@ -60,7 +60,7 @@
   1. Mergear `feat/dashboard-v2` a `main` mediante Pull Request.
   2. Tomar capturas de alta calidad de `Maqueta_v2.excalidraw` y de ambos dashboards en ejecución (`http://localhost:8501`).
   3. Construir la presentación final (`.pptx` / Google Slides) en `presentacion/` con los 5 bloques definidos.
-  4. Asignar los 5 nombres/roles de exposición, ensayar tiempos (~13–14 min + 3 min de reflexión) y repasar el banco de Q&A (`presentacion/01_Guia_Rubrica_y_Defensa.md`).
+  4. Asignar los 5 nombres/roles de exposición, ensayar tiempos (~11–12 min cuerpo principal + 3 min extra de reflexión) y repasar el banco de Q&A (`presentacion/01_Guia_Rubrica_y_Defensa.md`).
 
 ### 📝 Registro de Acuerdos y Decisiones
 - **2026-11-22 (10:54) — Acuerdo de Stack:** Se define **Streamlit + DuckDB** como stack del proyecto.

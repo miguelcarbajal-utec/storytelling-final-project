@@ -1,0 +1,208 @@
+createOrReplace
+
+	ref table Fact_Denuncias
+
+		measure 'Total Denuncias' = SUM('Fact_Denuncias'[Cantidad_Denuncias])
+			formatString: #,##0
+			displayFolder: 01_KPIs
+
+		measure 'Casos Resueltos' = SUM('Fact_Denuncias'[Casos_Resueltos])
+			formatString: #,##0
+			displayFolder: 01_KPIs
+
+		measure 'Tasa de Resolución' = DIVIDE([Casos Resueltos], [Total Denuncias], 0)
+			formatString: 0.0%
+			displayFolder: 01_KPIs
+
+		measure 'Pérdida Económica (PEN)' = SUM('Fact_Denuncias'[Perdida_Economica_PEN])
+			formatString: "S/ "#,##0
+			displayFolder: 01_KPIs
+
+		measure 'Pérdida Promedio por Caso' = DIVIDE([Pérdida Económica (PEN)], [Total Denuncias], 0)
+			formatString: "S/ "#,##0
+			displayFolder: 01_KPIs
+
+		measure 'Tiempo Prom. Respuesta (min)' =
+				DIVIDE(
+					SUMX('Fact_Denuncias', 'Fact_Denuncias'[Tiempo_Respuesta_Min] * 'Fact_Denuncias'[Cantidad_Denuncias]),
+					[Total Denuncias],
+					0
+				)
+			formatString: 0.0
+			displayFolder: 01_KPIs
+
+		measure '% Canal Digital' =
+				DIVIDE(
+					CALCULATE([Total Denuncias], 'Dim_Canal'[ID_Canal] = 1),
+					[Total Denuncias],
+					0
+				)
+			formatString: 0.0%
+			displayFolder: 01_KPIs
+
+		measure 'Población Estimada' = SUM('Dim_Ubicacion'[Poblacion_Estimada])
+			formatString: #,##0
+			displayFolder: 02_Exploratorio
+
+		measure 'Tasa x 10k Hab.' = DIVIDE([Total Denuncias] * 10000, [Población Estimada], 0)
+			formatString: #,##0.0
+			displayFolder: 02_Exploratorio
+
+		measure '% Turno por Modalidad' =
+				DIVIDE(
+					[Total Denuncias],
+					CALCULATE([Total Denuncias], ALLSELECTED('Dim_Franja_Horaria')),
+					0
+				)
+			formatString: 0.0%
+			displayFolder: 02_Exploratorio
+
+		measure 'Denuncias 2025 (Ene-Oct)' =
+				CALCULATE(
+					[Total Denuncias],
+					'Dim_Calendario'[Anio] = 2025,
+					'Dim_Calendario'[Es_Comparable_Ene_Oct] = 1
+				)
+			formatString: #,##0
+			displayFolder: 02_Exploratorio
+
+		measure 'Denuncias 2026* (Ene-Oct)' =
+				CALCULATE(
+					[Total Denuncias],
+					'Dim_Calendario'[Anio] = 2026,
+					'Dim_Calendario'[Es_Comparable_Ene_Oct] = 1
+				)
+			formatString: #,##0
+			displayFolder: 02_Exploratorio
+
+		measure 'Var % 2026* vs 2025 (Ene-Oct)' =
+				DIVIDE(
+					[Denuncias 2026* (Ene-Oct)] - [Denuncias 2025 (Ene-Oct)],
+					[Denuncias 2025 (Ene-Oct)],
+					0
+				)
+			formatString: +0.0%;-0.0%;0.0%
+			displayFolder: 02_Exploratorio
+
+		measure 'Tiempo Respuesta Emergencia (min)' =
+				CALCULATE(
+					[Tiempo Prom. Respuesta (min)],
+					'Fact_Denuncias'[Estado_Emergencia] = 1
+				)
+			formatString: 0.0
+			displayFolder: 02_Exploratorio
+
+		measure 'Tiempo Respuesta Sin Decl. (min)' =
+				CALCULATE(
+					[Tiempo Prom. Respuesta (min)],
+					'Fact_Denuncias'[Estado_Emergencia] = 0
+				)
+			formatString: 0.0
+			displayFolder: 02_Exploratorio
+
+		measure 'Delta Tiempo Emergencia (min)' = [Tiempo Respuesta Emergencia (min)] - [Tiempo Respuesta Sin Decl. (min)]
+			formatString: +0.0;-0.0;0.0
+			displayFolder: 02_Exploratorio
+
+		measure 'Denuncias Ene-Oct' =
+				CALCULATE(
+					[Total Denuncias],
+					'Dim_Calendario'[Es_Comparable_Ene_Oct] = 1
+				)
+			formatString: #,##0
+			displayFolder: 03_Storytelling
+
+		measure 'Índice Base 2018 (Ene-Oct)' =
+				VAR DenActual = [Denuncias Ene-Oct]
+				VAR Den2018 =
+					CALCULATE(
+						[Total Denuncias],
+						ALL('Dim_Calendario'),
+						'Dim_Calendario'[Anio] = 2018,
+						'Dim_Calendario'[Es_Comparable_Ene_Oct] = 1
+					)
+				RETURN
+					IF(NOT ISBLANK(DenActual) && Den2018 > 0, DIVIDE(DenActual, Den2018) * 100)
+			formatString: #,##0
+			displayFolder: 03_Storytelling
+
+		measure '% Denuncias Extorsión y Estafa' =
+				DIVIDE(
+					CALCULATE([Total Denuncias], 'Dim_Modalidad'[Modalidad] IN {"Extorsión", "Estafa"}),
+					CALCULATE([Total Denuncias], 'Dim_Modalidad'[Modalidad] <> "Otros"),
+					0
+				)
+			formatString: 0.0%
+			displayFolder: 03_Storytelling
+
+		measure '% Pérdida Extorsión y Estafa' =
+				DIVIDE(
+					CALCULATE([Pérdida Económica (PEN)], 'Dim_Modalidad'[Modalidad] IN {"Extorsión", "Estafa"}),
+					CALCULATE([Pérdida Económica (PEN)], 'Dim_Modalidad'[Modalidad] <> "Otros"),
+					0
+				)
+			formatString: 0.0%
+			displayFolder: 03_Storytelling
+
+		measure 'Tasa Resolución Extorsión y Estafa' =
+				CALCULATE(
+					[Tasa de Resolución],
+					'Dim_Modalidad'[Modalidad] IN {"Extorsión", "Estafa"}
+				)
+			formatString: 0.0%
+			displayFolder: 03_Storytelling
+
+		measure 'Tasa Resolución Tipificada (Ref.)' =
+				CALCULATE(
+					[Tasa de Resolución],
+					REMOVEFILTERS('Dim_Modalidad'),
+					'Dim_Modalidad'[Modalidad] <> "Otros"
+				)
+			formatString: 0.0%
+			displayFolder: 03_Storytelling
+
+		measure 'Delta Tiempo Emergencia Focal (min)' =
+				CALCULATE(
+					[Delta Tiempo Emergencia (min)],
+					'Dim_Modalidad'[Modalidad] IN {"Extorsión", "Estafa"}
+				)
+			formatString: +0.0;-0.0;0.0
+			displayFolder: 03_Storytelling
+
+		measure 'Delta Resolución Emergencia Focal (pp)' =
+				VAR ResEm =
+					CALCULATE(
+						[Tasa de Resolución],
+						'Dim_Modalidad'[Modalidad] IN {"Extorsión", "Estafa"},
+						'Fact_Denuncias'[Estado_Emergencia] = 1
+					)
+				VAR ResNo =
+					CALCULATE(
+						[Tasa de Resolución],
+						'Dim_Modalidad'[Modalidad] IN {"Extorsión", "Estafa"},
+						'Fact_Denuncias'[Estado_Emergencia] = 0
+					)
+				RETURN
+					(ResEm - ResNo) * 100
+			formatString: +0.0;-0.0;0.0
+			displayFolder: 03_Storytelling
+
+		measure 'Color Modalidad Exploratorio' =
+				SWITCH(
+					SELECTEDVALUE('Dim_Modalidad'[Modalidad]),
+					"Extorsión", "#BE123C",
+					"Estafa", "#C2410C",
+					"Otros", "#CBD5E1",
+					"#4F827E"
+				)
+			displayFolder: 04_Colores
+
+		measure 'Color Modalidad Storytelling' =
+				SWITCH(
+					SELECTEDVALUE('Dim_Modalidad'[Modalidad]),
+					"Extorsión", "#BE123C",
+					"Estafa", "#C2410C",
+					"Robo", "#94A3B8",
+					"#CBD5E1"
+				)
+			displayFolder: 04_Colores
